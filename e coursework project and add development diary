@@ -1,0 +1,37 @@
+ .gitignore                          |   4 [32m+[m
+ README.md                           |  74 [32m++++++++++++++[m[31m-[m
+ Silmulation_EvoEco.Rproj            |  13 [32m+++[m
+ code/part1/demographic.R            |  95 [32m+++++++++++++++++++[m
+ code/part1/part1_hpc.R              |  80 [32m++++++++++++++++[m
+ code/part1/part1_results.R          | 140 [32m++++++++++++++++++++++++++++[m
+ code/part1/part1_test.R             | 176 [32m++++++++++++++++++++++++++++++++++++[m
+ code/part1/run_part1.sh             |  12 [32m+++[m
+ logs/part1/run_part1.sh.e3056386.10 |   0
+ logs/part1/run_part1.sh.e3056386.11 |   0
+ logs/part1/run_part1.sh.e3056386.9  |   0
+ logs/part1/run_part1.sh.o3056386.10 |   0
+ logs/part1/run_part1.sh.o3056386.11 |   0
+ logs/part1/run_part1.sh.o3056386.9  |   0
+ results/part1/panel_a.rda           | Bin [31m0[m -> [32m1135[m bytes
+ results/part1/panel_b.rda           | Bin [31m0[m -> [32m132[m bytes
+ results/part1/results_1.rda         | Bin [31m0[m -> [32m39029[m bytes
+ results/part1/results_10.rda        | Bin [31m0[m -> [32m38547[m bytes
+ results/part1/results_11.rda        | Bin [31m0[m -> [32m38271[m bytes
+ results/part1/results_12.rda        | Bin [31m0[m -> [32m38972[m bytes
+ results/part1/results_13.rda        | Bin [31m0[m -> [32m38739[m bytes
+ results/part1/results_14.rda        | Bin [31m0[m -> [32m36864[m bytes
+ results/part1/results_15.rda        | Bin [31m0[m -> [32m38873[m bytes
+ results/part1/results_16.rda        | Bin [31m0[m -> [32m39323[m bytes
+ results/part1/results_17.rda        | Bin [31m0[m -> [32m39300[m bytes
+ results/part1/results_18.rda        | Bin [31m0[m -> [32m39377[m bytes
+ results/part1/results_19.rda        | Bin [31m0[m -> [32m39030[m bytes
+ results/part1/results_2.rda         | Bin [31m0[m -> [32m39017[m bytes
+ results/part1/results_20.rda        | Bin [31m0[m -> [32m39408[m bytes
+ results/part1/results_3.rda         | Bin [31m0[m -> [32m39542[m bytes
+ results/part1/results_4.rda         | Bin [31m0[m -> [32m38942[m bytes
+ results/part1/results_5.rda         | Bin [31m0[m -> [32m38155[m bytes
+ results/part1/results_6.rda         | Bin [31m0[m -> [32m39618[m bytes
+ results/part1/results_7.rda         | Bin [31m0[m -> [32m38984[m bytes
+ results/part1/results_8.rda         | Bin [31m0[m -> [32m38262[m bytes
+ results/part1/results_9.rda         | Bin [31m0[m -> [32m38221[m bytes
+ 36 files changed, 593 insertions(+), 1 deletion(-)

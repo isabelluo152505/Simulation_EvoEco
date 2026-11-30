@@ -71,3 +71,94 @@ I used ChatGPT to help explain the model functions, identify the missing-functio
 During the reorganisation, I also used AI to compare duplicate result files, check file paths and compare the instructor’s version of `demographic.R` with my modified version line by line to confirm the actual changes.
 
 Some suggestions for combining the plots introduced unnecessary complexity and did not produce the intended result. I stopped those adjustments, retained the two separately plotted panels, and prioritised organising and documenting the current work.
+
+
+
+
+
+## Development diary
+
+### 2026-11-30, 23:30 GMT — Catching up on lectures and writing Part 2 Panel A
+
+#### Lecture review
+
+I caught up on last week's lectures, including parts of coalescence algorithms that I had not understood. I asked the instructor about page 58 of the Lecture 7 slides and used ChatGPT to help explain questions from the lectures.
+
+#### Approach and implementation for Part 2 Panel A
+
+I started writing `code/part2/part2_neutral.R`. I used pseudocode to write out the main steps and followed them to write and improve the current code.
+
+Following the coursework worksheet, I represented the community as an integer vector. Each position represents an individual, and the integer gives its species identity. At each update, I randomly chose two different positions: one for the dead individual and one for the parent. With probability `nu`, the replacement individual belongs to a new species. Otherwise, it inherits the parent's species identity.
+
+I divided the main operations into three functions.
+
+`neutral_step()` takes the current community, speciation probability and next available species identity, and returns the updated community and next available species identity.
+
+`neutral_generation()` repeatedly calls the update function to complete one generation and returns the updated community and next available species identity. Following the coursework definition, one generation contains 50 updates when the community has 100 individuals.
+
+`species_richness()` takes the community vector and returns the number of species by counting the different species identities.
+
+I created two initial communities, each containing 100 individuals: one initially had 100 species, and the other initially had only one species. Both followed the same update rules and ran for 200 generations. I recorded species richness at the start and after each generation, giving 201 records for each initial condition.
+
+I used a fixed random seed so that running the whole script again would reproduce the results.
+
+#### Pseudocode
+
+```text
+SET J = 100, generations = 200, nu = 0.1
+SET random seed = 123
+
+DEFINE neutral_step:
+    RANDOMLY choose different individuals for death and parenthood
+    WITH probability nu, replace the dead individual with a new species
+        and increase the next available species identity by 1
+    OTHERWISE, the offspring inherits the parent's species identity
+    RETURN the updated community and next available species identity
+
+DEFINE neutral_generation:
+    REPEAT J / 2 updates, continuing from each updated result
+    RETURN the updated community and next available species identity
+
+DEFINE species_richness:
+    COUNT the different species identities and RETURN this number
+
+FOR each initial condition: maximum or minimum species richness
+    CREATE the initial community and set the next available species identity
+    RECORD initial species richness
+
+    REPEAT 200 generations:
+        UPDATE the community using neutral_generation
+        RECORD species richness using species_richness
+    END REPEAT
+
+    KEEP the 201 species richness records
+END FOR
+```
+
+#### Small-scale checks
+
+Following the coursework worksheet's guidance to test small functions separately, I used a community of six individuals to check one update. I chose six individuals so that I could easily see what changed at each position. Each check started from the following community:
+
+```r
+community <- c(1, 1, 2, 3, 3, 3)
+```
+
+In one run with `nu = 0.1`, the offspring inherited the parent's species identity, and the community became `c(3, 1, 2, 3, 3, 3)`.
+
+After temporarily setting `nu = 1`, a new species with identity 4 appeared, and the community became `c(1, 1, 4, 3, 3, 3)`.
+
+The number of individuals remained six in both checks. After the checks, I restored `nu` to 0.1.
+
+#### Results
+
+I did not expect the community starting with one species to eventually fluctuate within a similar range to the community starting with 100 species.
+
+This result helped me understand that, although the initial communities were very different, the effect of the initial condition can gradually weaken under the same update rules. The two curves still have their own random fluctuations and do not need to overlap exactly.
+
+The simulation and plotting code for Panel A has been written. Panel B has not yet been added.
+
+#### AI use
+
+I asked ChatGPT to explain the Part 2 requirements, give me some suggestions and inspiration, and help me organise the pseudocode. I wrote the current R code based on the pseudocode, with help from AI to check the code and identify and fix errors. AI also gave me hints when I got stuck.
+
+Throughout this process, I continued asking GPT to explain definitions and code that I did not understand. I also asked AI to explain the lectures I missed last week to help me catch up and understand the material, and used AI to help organise the structure and formatting of the README.
