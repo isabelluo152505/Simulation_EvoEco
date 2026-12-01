@@ -162,3 +162,64 @@ The simulation and plotting code for Panel A has been written. Panel B has not y
 I asked ChatGPT to explain the Part 2 requirements, give me some suggestions and inspiration, and help me organise the pseudocode. I wrote the current R code based on the pseudocode, with help from AI to check the code and identify and fix errors. AI also gave me hints when I got stuck.
 
 Throughout this process, I continued asking GPT to explain definitions and code that I did not understand. I also asked AI to explain the lectures I missed last week to help me catch up and understand the material, and used AI to help organise the structure and formatting of the README.
+
+
+## Development diary
+
+### 2026-12-01, 23:40 GMT — Writing Part 2 Panel B and adding tests
+
+#### Panel B: Species abundance distribution
+
+I continued working on Panel B in `part2_neutral.R`. The aim was to compare the mean species abundance distributions at dynamic equilibrium from the two initial communities.
+
+I used the following pseudocode to describe the main steps for Panel B:
+
+```text
+SET community size, number of generations, speciation probability, seed and burn-in.
+
+DEFINE species_octaves:
+    Count the number of individuals belonging to each species.
+    Group abundances into intervals: 1, 2–3, 4–7, 8–15, and so on.
+    RETURN the number of species in each interval.
+
+SET the random seed.
+
+FOR each initial condition: maximum and minimum initial species richness:
+    Create the initial community and set the next species ID.
+    Set the total counts for each octave and the sample count to zero.
+
+    FOR each generation:
+        Update the community and the next species ID.
+        Keep recording species richness for Panel A.
+
+        IF the generation is after burn-in:
+            Calculate the octave counts and add them to the totals.
+            Increase the sample count by one.
+
+    Divide the total count for each octave by the sample count.
+
+PLOT the means from both initial conditions as side-by-side bars.
+ADD numerical labels above the bars.
+```
+
+I first used the small community `c(1, 1, 2, 3, 3, 3)` and `table()` to count the individuals belonging to each species. I then grouped the abundances into octaves such as `1`, `2–3` and `4–7`, following the coursework worksheet. The expected octave counts were `c(1, 2, 0)`, which matched the output from `species_octaves()`.
+
+I kept the simulation process for Panel A and added a step to count the individuals belonging to each species and group these abundances into octaves. I currently use the first 100 generations as burn-in and collect octave counts from generations 101–200. I calculate the mean across these 100 observations for each initial condition and display the results as side-by-side bars. I also added numerical labels above the bars.
+
+#### Prediction and results
+
+I expected the mean species abundance distributions from the two initial communities to be similar at dynamic equilibrium, because both simulations use the same parameters and update rules, with only the initial species composition differing.
+
+The resulting distributions were broadly similar. For example, the mean counts for the species abundance = 1 group were 9.92 and 9.81, while those for the species abundance 2–3 group were 6.62 and 7.02. The results generally matched my expectation, although the values were not identical in every group. Both distributions showed more low-abundance species and fewer high-abundance species.
+
+#### Basic function and Panel B tests
+
+I created a separate file, `part2_neutral_tests.R`, using `stopifnot()` to check expected conditions automatically. The tests checked species richness and octave counts, whether a single update followed the model rules when `nu = 0` and `nu = 1`, and whether one generation for six individuals performed three updates and correctly passed on the next species ID. I also checked that the same inputs and random seed reproduced the same result.
+
+For Panel B, I checked that both initial conditions provided 100 observations after burn-in. I then repeated the simulations using the original seed, stored the octave counts from every generation in a matrix, selected generations 101–200, and recalculated the means using `colMeans()`. These matched the results obtained by adding the counts and dividing by the number of observations in the original code.
+
+All these tests passed. These checks currently cover the basic functions, sample counts and mean calculations, but I have not yet fully checked whether the burn-in period is sufficient. Further checks are needed for different parameter values, the runtime of the final script and PDF output.
+
+#### AI use
+
+I used ChatGPT to help me understand the Panel B requirements, the meaning of octaves, and the purpose and meaning of burn-in. I also asked AI to help organise the pseudocode, explain unit tests. When I write the final code based on the pseudocode, ChatGPT gave explanations and hints when I got stuck. I also asked AI to help identify errors that could affect code execution. I ran the tests in RStudio and confirmed that the checks above passed based on the actual output. I also used AI to help organise the structure and wording of the README.
