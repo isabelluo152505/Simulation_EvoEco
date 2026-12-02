@@ -6,6 +6,18 @@ nu <- 0.1
 seed <- 123
 burn_in <- 100
 
+
+# Check that the sampling period is valid
+
+stopifnot(
+  n_generations >= 1,
+  n_generations == floor(n_generations),
+  burn_in >= 0,
+  burn_in == floor(burn_in),
+  burn_in < n_generations
+)
+
+
 neutral_step <- function(community, nu, next_species_id) {
   
   # Choose different individuals for death and parenthood

@@ -223,3 +223,42 @@ All these tests passed. These checks currently cover the basic functions, sample
 #### AI use
 
 I used ChatGPT to help me understand the Panel B requirements, the meaning of octaves, and the purpose and meaning of burn-in. I also asked AI to help organise the pseudocode, explain unit tests. When I write the final code based on the pseudocode, ChatGPT gave explanations and hints when I got stuck. I also asked AI to help identify errors that could affect code execution. I ran the tests in RStudio and confirmed that the checks above passed based on the actual output. I also used AI to help organise the structure and wording of the README.
+
+
+## Development diary
+
+### 2026-12-02, 23：30 GMT — Adding tests on Part2_neutral_test
+
+#### Testing plan
+
+I reviewed the coverage of yesterday's tests and continued adding checks to `part2_neutral_tests.R`. Yesterday's tests mainly covered the basic functions, along with the sample counts and mean calculations for Panel B. Today, I added checks for Panel A records, multiple generations, octave boundaries and different parameter values.
+
+#### Panel A records and generation-by-generation comparison
+
+I added checks for `richness_high` and `richness_low`, confirming that both contain `n_generations + 1` records, including the initial state; that the initial species richness values are `J` and `1`, respectively; and that all recorded values are integers between `1` and `J`.
+
+I then repeated the simulations from both initial communities using the original random seed. For each generation, I counted species directly using `length(unique(...))` and compared each value with the original time series. This checked the species counts, where they were stored, and whether both time series could be reproduced.
+
+#### Multiple generations and new species IDs
+
+I used small communities of six individuals to check the results of running ten consecutive generations with `nu = 0`. I expected a single-species community to remain a single-species community, while species richness could not increase in a community starting with multiple species. I also checked that community size remained unchanged and that no new species IDs were used.
+
+I also set `nu` to `1` and ran twelve consecutive updates in which speciation was certain. I checked that each update changed only one position and that new species IDs increased correctly without being reused. The tests recorded all previously used IDs, including those belonging to species that later disappeared, so these IDs would not be reused as new IDs.
+
+#### Octave grouping and different parameters
+
+I used examples with abundances of `3`, `4`, `7` and `8` to check whether values at the grouping boundaries entered the correct octave. For example, an abundance of `3` should enter the `2–3` group, an abundance of `4` should enter the `4–7` group, and an abundance of `8` should enter the `8–15` group.
+
+I also created a mixed community containing these abundances and checked the grouping results, along with whether the sum of the counts across all groups equalled the total number of species in the community.
+
+I then checked four parameter combinations: `J = 2`, 5 generations and `nu = 0`; `J = 9`, 12 generations and `nu = 1`; `J = 60`, 35 generations and `nu = 0.03`; and `J = 180`, 60 generations and `nu = 0.25`. Each combination was checked from both initial conditions. For every generation, I checked community size, species IDs, species richness and octave counts. All four parameter checks passed.
+
+#### Burn-in and parameter checks
+
+I kept `burn_in = 100` and retained yesterday's checks of the sample counts and mean calculations across the full period from generations 101–200. These checks confirmed that the program collected and calculated the data according to the settings.
+
+While checking how the code worked with different parameters, I considered that burn-in could be greater than or equal to the total simulation duration. I therefore added parameter checks to `part2_neutral.R`, requiring the number of generations to be a positive integer, burn-in to be a non-negative integer, and burn-in to be smaller than the total number of generations. This prevents all records from being skipped, leaving no data for calculating the mean.
+
+#### AI use
+
+I used ChatGPT to suggest tests based on my model functions and help identify what needed to be checked. I also asked AI to provide hints and explanations while I wrote the test code, help check file path issues, and organise the README structure.
