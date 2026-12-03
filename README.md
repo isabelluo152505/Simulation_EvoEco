@@ -227,7 +227,7 @@ I used ChatGPT to help me understand the Panel B requirements, the meaning of oc
 
 ## Development diary
 
-### 2026-12-02, 23：30 GMT — Adding tests on Part2_neutral_test
+### 2026-12-02, 23：40 GMT — Adding tests on Part2_neutral_test
 
 #### Testing plan
 
@@ -262,3 +262,67 @@ While checking how the code worked with different parameters, I considered that 
 #### AI use
 
 I used ChatGPT to suggest tests based on my model functions and help identify what needed to be checked. I also asked AI to provide hints and explanations while I wrote the test code, help check file path issues, and organise the README structure.
+
+
+
+## Development diary
+
+### 2026-12-03, 23:40 GMT — Part 3 literature preparation, initial ideas and discussion of model mechanisms
+
+#### Understanding the task and biological rationale
+
+Today I checked the Part 3 assignment requirements, reviewed the microproject introduction in Lecture 6, and began considering how to use my existing experience with individual-based models to formulate a small question with a biological rationale that could be answered through stochastic simulation. I confirmed that the final report needs to include a literature background, model methods, a conceptual diagram, a multi-panel results figure, a discussion and Harvard-style references, and that HPC must be used.
+
+I specifically asked about the meaning of “biological rationale”. I understand that this requires explaining the connection between the research question and biological phenomena, and why the birth, death, resource or movement rules in the model are suitable for representing the process being studied. I need to explain which biological processes the model retains, which factors it temporarily leaves out, and why these choices are suitable for answering my question.
+
+I also reviewed the basic assumptions of neutral theory: in a simple neutral model, individuals of different species have equal opportunities at the individual level, but the number of individuals of each species can differ. Random birth, death and movement alone can make some species common and cause others to disappear from the community. This provides a starting point for comparison when further considering slight differences in abilities between species.
+
+#### Searching the literature and preparing reading materials
+
+I chose habitat loss, meaning a reduction in the habitat available to organisms, from the directions listed by the instructor as a source of inspiration. I downloaded four papers and used AI to help me read their abstracts and main research content and gain a basic understanding of their models, as preparation for further reading and topic selection. This stage mainly involved literature preparation and clarifying concepts.
+
+Halley and Iwasa (2011) used a neutral model to study the rate of species loss following habitat loss. The authors represented habitat loss as a decline in the number of individuals that could be supported, and then studied how random birth and death cause species richness to change over time. The model assumes a closed community, with no immigration of individuals from outside and no speciation, and considers the influence of the initial species abundance distribution on the results. This paper provided a reference for using simple birth–death processes to study how species gradually disappear over time following habitat loss.
+
+Wu et al. (2020) developed a time-dependent stochastic neutral model to study how birth, death, immigration and emigration jointly influence species loss in a local area. The authors also considered the effects of the degree of habitat destruction and the initial species abundance distribution. This paper helped me understand that immigration of individuals from elsewhere does not necessarily cause losses and may also allow species that have already disappeared locally to reappear, so it is necessary to distinguish immigration from harmful invasions by non-native species.
+
+Thompson et al. (2019) used spatial neutral models and mathematical analysis to study how species richness changes following habitat loss and fragmentation. The authors considered both how many individuals the remaining habitat could support and how easily individuals could move between these spaces, and used individual-based simulations to test the predictions of their formulas. This paper reminded me that, in addition to the total amount of remaining habitat, spatial distribution and individual movement may also need to be considered.
+
+de Jager and Pos (2026) used an individual-based model to compare situations in which all species have the same dispersal ability with situations in which different species have different dispersal abilities. The authors varied the amount and spatial distribution of habitat loss to study how these conditions influence immediate species loss and losses that continue to occur afterwards. This paper helped me consider how differences in abilities between species interact with habitat changes to influence outcomes, and why the temporal and spatial scope of the study needs to be clearly defined.
+
+#### Candidate ideas I proposed
+
+**Resource decline and crowding pressure.** I considered habitat loss leading to reduced resource availability as the background, for example starting with 100 units of resources and then gradually reducing them. During the discussion, I combined resource decline and crowding into one possible mechanism: if the number of individuals does not immediately decline along with resources, the average amount of resources available to each individual will decrease. This pressure could be expressed in terms of the current number of individuals relative to the resource supply; if crowding in physical space is being studied, the meaning of area or location would also need to be clearly defined.
+
+**Differences in the ability to compete for resources.** I proposed that different individuals or species might have different abilities to acquire resources. This idea needs to be translated into clearly defined stochastic rules, such as giving some individuals a slightly higher chance of acquiring resources, rather than directly specifying that they will always win. Only then can simulations be used to observe whether differences in competitive ability affect the chances of species persisting.
+
+**The effect of population size.** I wanted to study whether a species initially having more or fewer individuals would affect the probability and rate of its disappearance. I distinguished the total number of individuals in the entire community from the number of individuals belonging to a particular species. The former changes the size of the entire community, while the latter is the population size difference I am interested in here. At the same time, I need to distinguish the number of individuals that die from the disappearance of an entire species from the community: even if a larger population loses more individuals, it does not necessarily reach zero more quickly. The finding of Wu et al. (2020) that higher initial abundance can slow population extinction provided a reference for this idea.
+
+**Tolerance of environmental change.** I proposed that, after habitat becomes smaller, different populations might differ slightly in their sensitivity: some might be more vulnerable, while others might withstand a greater decline in resources. This idea could initially be represented as differences between species in their mortality or reproductive responses to resource shortages, without immediately simulating genetic change or evolution. The study by de Jager and Pos (2026), in which different existing dispersal traits perform differently after environmental change, provided inspiration for understanding this distinction.
+
+#### Distinguishing numerical advantage, competitive ability and tolerance
+
+After the discussion, I separated three possible advantages: numerical advantage means that a species has more individuals; competitive ability means that an individual can acquire resources more easily; and tolerance means that an individual is less affected when resources are insufficient. These factors do not need to be assumed to always change together.
+
+I also asked how to quantify being “better at acquiring resources”. ChatGPT explained this using competition weights; for example, when two individuals with weights of 1 and 1.1 compete for the same unit of resource, their probabilities of acquiring it can be calculated from their relative weights. These values were only examples to explain the method; they have not become model parameters and were not estimated from real data. If this mechanism is adopted later, I will need to explain what the parameters represent and describe their basis in the literature or their exploratory settings.
+
+#### Current status and next steps
+
+Today I have not yet finalised the research question, implemented the candidate mechanisms above or run Part 3 simulations. My current ideas focus on a common question: after habitat loss, why are some populations more likely to persist than others? Resource pressure, initial numbers of individuals, competitive ability and tolerance are several possible influencing factors that I proposed.
+
+Next, I plan to discuss with the instructor which factors are most appropriate to retain in this project, then select one main question and clarify the conditions to compare and the outcomes to record. The records I am currently considering include the number of individuals of each species, the number of original species remaining, and whether local extinction occurs within a specified observation period. Once the question is decided, I will start trial runs with a simple version and use the results to plan subsequent simulations and HPC runs.
+
+#### AI use
+
+I used ChatGPT to help me understand the assignment requirements and explain biological rationale. AI helped me read paper abstracts, locate key figures, explain model assumptions, and distinguish immigration from invasion, community size from the population size of a single species, and competitive ability from tolerance.
+
+Resource decline, crowding, resource competition, population size and differences in tolerance were candidate ideas that I proposed during the discussion. AI helped me organise the connections between them and used competition weights to explain one possible way of quantifying competitive ability.
+
+## References
+
+de Jager, M. and Pos, E.T. (2026) ‘Variation in species’ dispersal capacities amplifies effects of habitat loss and fragmentation on biodiversity loss’, *Ecosphere*, 17(1), e70516. [https://doi.org/10.1002/ecs2.70516](https://doi.org/10.1002/ecs2.70516).
+
+Halley, J.M. and Iwasa, Y. (2011) ‘Neutral theory as a predictor of avifaunal extinctions after habitat loss’, *Proceedings of the National Academy of Sciences*, 108(6), pp. 2316–2321. [https://doi.org/10.1073/pnas.1011217108](https://doi.org/10.1073/pnas.1011217108).
+
+Thompson, S.E.D., Chisholm, R.A. and Rosindell, J. (2019) ‘Characterising extinction debt following habitat fragmentation using neutral theory’, *Ecology Letters*, 22(12), pp. 2087–2096. [https://doi.org/10.1111/ele.13398](https://doi.org/10.1111/ele.13398).
+
+Wu, Y., Chen, Y., Chang, S.-C., Chen, Y.-F. and Shen, T.-J. (2020) ‘Extinction debt in local habitats: quantifying the roles of random drift, immigration and emigration’, *Royal Society Open Science*, 7(1), 191039. [https://doi.org/10.1098/rsos.191039](https://doi.org/10.1098/rsos.191039).
