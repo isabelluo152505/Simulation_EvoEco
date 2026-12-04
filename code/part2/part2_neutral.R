@@ -189,68 +189,7 @@ for (g in 1:n_generations) {
 
 mean_octaves_low <- octaves_total_low / n_samples_low
 
-
-par(
-  mfrow = c(1, 1),
-  mar = c(5, 5, 4, 2),
-  pty = "m"
-)
-
-plot(
-  0:n_generations,
-  richness_high,
-  type = "l",
-  col = "blue",
-  lwd = 2,
-  xlim = c(0, n_generations),
-  ylim = c(0, J),
-  xlab = "Generation",
-  ylab = "Species richness",
-  main = "Species richness through time",
-  bty = "l",
-  las = 1
-)
-
-lines(
-  0:n_generations,
-  richness_low,
-  col = "red",
-  lwd = 2
-)
-
-legend(
-  "topright",
-  legend = c(
-    "Maximum initial richness",
-    "Minimum initial richness"
-  ),
-  col = c("blue", "red"),
-  lty = c(1, 1),
-  lwd = c(2, 2),
-  bty = "n",
-  cex = 0.85
-)
-
-
-community_example <- c(1, 1, 2, 3, 3, 3)
-table(community_example)
-
-abundances <- as.numeric(table(community_example))
-abundances
-
-octave_1 <- sum(abundances == 1)
-
-octave_2 <- sum(abundances >= 2 & abundances < 4)
-
-octave_3 <- sum(abundances >= 4 & abundances < 8)
-
-c(octave_1, octave_2, octave_3)
-
-species_octaves(community_example)
-
-
-
-# Prepare the abundance-group labels
+# Prepare octave labels and mean counts
 
 n_octaves <- length(mean_octaves_high)
 
@@ -260,60 +199,206 @@ upper_bounds <- lower_bounds * 2 - 1
 octave_labels <- paste0(lower_bounds, "-", upper_bounds)
 octave_labels[1] <- "1"
 
-
-# Combine the mean counts for the two initial conditions
-
 octave_means <- rbind(
   mean_octaves_high,
   mean_octaves_low
 )
 
 
-# Panel B - Mean species abundance distribution
+# Draw Panel A
 
-# Panel B - Mean species abundance distribution
+draw_panel_a <- function() {
+  
+  par(
+    mar = c(4.2, 4.8, 2.8, 1),
+    mgp = c(2.9, 0.8, 0),
+    las = 1,
+    bty = "l",
+    pty = "m",
+    cex.axis = 1,
+    cex.lab = 1.08
+  )
+  
+  plot(
+    0:n_generations,
+    richness_high,
+    type = "l",
+    col = "blue",
+    lwd = 1.7,
+    xlim = c(0, n_generations),
+    ylim = c(0, J),
+    xlab = "Generation",
+    ylab = "Species richness"
+  )
+  
+  lines(
+    0:n_generations,
+    richness_low,
+    col = "red",
+    lwd = 1.7
+  )
+  
+  mtext(
+    "A   Species richness through time",
+    side = 3,
+    adj = 0,
+    line = 0.9,
+    font = 2,
+    cex = 1.05
+  )
+  
+  legend(
+    "topright",
+    legend = c(
+      "Maximum initial richness",
+      "Minimum initial richness"
+    ),
+    col = c("blue", "red"),
+    lty = 1,
+    lwd = 1.7,
+    bty = "n",
+    cex = 0.92
+  )
+  
+}
 
-par(
-  mfrow = c(1, 1),
-  mar = c(5, 5, 4, 2),
-  pty = "m"
+
+# Draw Panel B
+
+draw_panel_b <- function() {
+  
+  par(
+    mar = c(4.2, 4.8, 2.8, 1),
+    mgp = c(2.9, 0.8, 0),
+    las = 1,
+    bty = "l",
+    pty = "m",
+    cex.axis = 1,
+    cex.lab = 1.08
+  )
+  
+  bar_positions <- barplot(
+    octave_means,
+    beside = TRUE,
+    names.arg = octave_labels,
+    col = c("blue", "red"),
+    border = NA,
+    space = c(0.2, 1.1),
+    ylim = c(0, max(octave_means) * 1.55),
+    xlab = "Species abundance (octaves)",
+    ylab = "Mean number of species",
+    las = 1,
+    cex.names = 0.92
+  )
+  
+  text(
+    x = as.vector(bar_positions),
+    y = as.vector(octave_means),
+    labels = formatC(
+      as.vector(octave_means),
+      format = "f",
+      digits = 2
+    ),
+    pos = 3,
+    offset = 0.45,
+    cex = 0.82
+  )
+  
+  mtext(
+    "B   Mean species abundance distribution",
+    side = 3,
+    adj = 0,
+    line = 0.9,
+    font = 2,
+    cex = 1.05
+  )
+  
+  legend(
+    "topright",
+    legend = c(
+      "Maximum initial richness",
+      "Minimum initial richness"
+    ),
+    fill = c("blue", "red"),
+    border = NA,
+    bty = "n",
+    cex = 0.92
+  )
+  
+}
+
+
+# Create the output directory if needed
+
+output_dir <- file.path("results", "part2")
+
+dir.create(
+  output_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
 )
 
-bar_positions <- barplot(
-  octave_means,
-  beside = TRUE,
-  names.arg = octave_labels,
-  col = c("blue", "red"),
-  border = NA,
-  ylim = c(0, max(octave_means) * 1.25),
-  xlab = "Species abundance (octaves)",
-  ylab = "Mean number of species",
-  main = "Mean species abundance distribution",
-  las = 1,
-  cex.names = 0.85
+
+# Save Panel A separately
+
+pdf(
+  file.path(output_dir, "panel_a.pdf"),
+  width = 7,
+  height = 3.8,
+  pointsize = 12
 )
 
-text(
-  x = as.vector(bar_positions),
-  y = as.vector(octave_means),
-  labels = formatC(
-    as.vector(octave_means),
-    format = "f",
-    digits = 2
-  ),
-  pos = 3,
-  offset = 0.5,
-  cex = 0.75
+par(mfrow = c(1, 1))
+draw_panel_a()
+
+dev.off()
+
+
+# Save Panel B separately
+
+pdf(
+  file.path(output_dir, "panel_b.pdf"),
+  width = 7,
+  height = 3.8,
+  pointsize = 12
 )
 
-legend(
-  "topright",
-  legend = c(
-    "Maximum initial richness",
-    "Minimum initial richness"
-  ),
-  fill = c("blue", "red"),
-  bty = "n",
-  cex = 0.85
+par(mfrow = c(1, 1))
+draw_panel_b()
+
+dev.off()
+
+
+# Save one combined figure: Panel A above Panel B
+
+pdf(
+  file.path(output_dir, "part2_figure.pdf"),
+  width = 7,
+  height = 7.6,
+  pointsize = 12
 )
+
+par(mfrow = c(2, 1))
+draw_panel_a()
+draw_panel_b()
+
+dev.off()
+
+
+# Save a matching high-resolution image for the report
+
+png(
+  file.path(output_dir, "part2_figure.png"),
+  width = 7,
+  height = 7.6,
+  units = "in",
+  res = 600,
+  pointsize = 12
+)
+
+par(mfrow = c(2, 1))
+draw_panel_a()
+draw_panel_b()
+
+dev.off()
 

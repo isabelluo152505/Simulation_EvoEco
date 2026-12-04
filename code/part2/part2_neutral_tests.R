@@ -434,9 +434,12 @@ cat("Part 2 octave boundary tests passed.\n")
 
 # Check model functions with different parameter values
 
-parameter_sizes <- c(2, 9, 60, 180)
-parameter_generations <- c(5, 12, 35, 60)
-parameter_rates <- c(0, 1, 0.03, 0.25)
+# Add J = 500 to check a larger community.
+# Keep generations = 200 and nu = 0.1 at their default values.
+
+parameter_sizes <- c(2, 9, 60, 180, 500)
+parameter_generations <- c(5, 12, 35, 60, 200)
+parameter_rates <- c(0, 1, 0.03, 0.25, 0.1)
 
 set.seed(123)
 

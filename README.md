@@ -325,4 +325,80 @@ Halley, J.M. and Iwasa, Y. (2011) ‘Neutral theory as a predictor of avifaunal 
 
 Thompson, S.E.D., Chisholm, R.A. and Rosindell, J. (2019) ‘Characterising extinction debt following habitat fragmentation using neutral theory’, *Ecology Letters*, 22(12), pp. 2087–2096. [https://doi.org/10.1111/ele.13398](https://doi.org/10.1111/ele.13398).
 
-Wu, Y., Chen, Y., Chang, S.-C., Chen, Y.-F. and Shen, T.-J. (2020) ‘Extinction debt in local habitats: quantifying the roles of random drift, immigration and emigration’, *Royal Society Open Science*, 7(1), 191039. [https://doi.org/10.1098/rsos.191039](https://doi.org/10.1098/rsos.191039).
+Wu, Y., Chen, Y., Chang, S.-C., Chen, Y.-F. and Shen, T.-J. (2020) ‘Extinction debt in local habitats: quantifying the roles of random drift, immigration and emigration’, *Royal Society Open Science*, 7(1), 191039. [https://doi.org/10.1098/rsos.191039](https://doi.org/10.1098/rsos.191039
+
+
+
+
+
+
+## Development diary
+
+### 2026-12-04, 23:48 GMT — Adding Part 2 parameter tests, organising Part 1 and Part 2 figures, and continuing discussions of the Part 3 topic
+
+#### Part 2: Adding a parameter test for a larger community
+
+Today I continued checking whether Part 2 could run correctly with different parameters, adding a case with `J = 500` to the original four parameter tests to check whether the model could still run correctly when community size increased substantially. I increased the total number of individuals in the community to 500 while keeping `n_generations = 200` and `nu = 0.1`.
+
+The additional case continued to check both initial conditions and used the existing checks for each generation, including the total number of individuals, species IDs, species richness and octave statistics. The output showed that the original four parameter cases and the additional case with `J = 500` all passed the checks.
+
+#### Part 2: Organising the figures and exporting files for the report
+
+I organised the plotting and export section of Part 2, saving Panel A and Panel B separately as PDFs and arranging the two panels vertically to combine them into one complete figure. I also exported a high-resolution PNG for later insertion into the report.
+
+The output files were saved in `results/part2/`, including:
+
+- `panel_a.pdf`
+- `panel_b.pdf`
+- `part2_figure.pdf`
+- `part2_figure.png`
+
+I added A and B labels to the figure and adjusted the fonts, legends, axes and numerical labels above the bars so that the figures would remain easy to read when resized for the report. I also further distinguished between a figure and a panel: the complete figure contains two panels, each showing different results.
+
+This work retained the original model parameters, random seed and simulation rules. Panel A still compares the time series from the maximum and minimum initial species richness conditions; Panel B still uses `burn_in = 100`, averaging the octave counts over generations 101–200.
+
+#### Part 1: Standardising the figure format and adjusting numerical labels
+
+I organised the Part 1 figures according to the same report layout requirements, using the previously saved `panel_a.rda` and `panel_b.rda` to recreate the plots, exporting the two panels separately and then combining them vertically into one figure. This work used the existing simulation results, without submitting another HPC job.
+
+The output files were saved in `results/part1/`, including:
+
+- `panel_a.pdf`
+- `panel_b.pdf`
+- `part1_figure.pdf`
+- `part1_figure.png`
+
+I checked the font sizes, legend positions and readability of the numerical labels, and changed all percentage labels in Panel B to black to distinguish them from the red curve. I also moved the 6.25% label slightly upwards to reduce its overlap with the curve.
+
+#### Part 3: Reconsidering the research question and ideas from the literature
+
+Today I continued discussing the research direction for Part 3 and reconsidered the instructor’s feedback about keeping the model simple while proposing a question with greater potential for exploration. I wanted to translate the relatively broad ideas of resource pressure and differences in abilities into parameters that could be explicitly changed and outcomes that could be recorded from simulations.
+
+I continued searching for and discussing literature related to habitat loss, dispersal ability and fecundity, and revisited relevant studies found previously. Among these, the approach of de Jager and Pos (2026), which compares dispersal abilities among species, is closely related to the direction I am currently interested in. I used AI to help me understand the abstracts and model ideas of relevant papers as preparation for further reading and model design.
+
+#### Part 3: Considering seed production and dispersal distance
+
+The candidate direction I am currently most interested in is: when the number of places where plants can live decreases, how do differences in seed production and dispersal distance affect the chances of species persisting? I would like to consider both traits and further assess whether such a model can be completed within the available time.
+
+During the discussion, I distinguished between two parameters:
+
+- **Seed production**: how many seeds each individual plant produces.
+- **Dispersal distance**: how far seeds can typically travel.
+
+I also further distinguished between producing seeds, seeds reaching a particular location, and seeds successfully establishing as new individuals. Producing more seeds and dispersing farther affect different stages, which need to be explicitly represented in the model rules.
+
+I proposed a hypothesis to be tested: under certain patterns of habitat loss, species with shorter seed dispersal distances may be more likely to persist than species with longer dispersal distances.
+
+The outcomes I am currently considering recording include the number of individuals of each species, the proportion of the original species still present after a specified time, and the number of species remaining within different strategy groups. I also need to distinguish species-level persistence from individual-level survival to avoid directly interpreting a larger total number of individuals as the retention of more species.
+
+#### Current status and next steps
+
+Today I completed the additional Part 2 parameter test and organised and exported the Part 1 and Part 2 figures. Part 3 remains at the literature preparation and model design stage, and the research question has not yet been finalised. I plan to continue reading relevant literature tomorrow.
+
+#### AI use
+
+I used ChatGPT to help clarify the purpose of the parameter tests and assist with adding the test case with `J = 500`. I used AI to help me adjust fonts, layouts and numerical label positions.
+
+For Part 3, I used AI to help find relevant papers, explain abstracts and model ideas, and organise the relationships between seed production, dispersal distance, habitat loss and species persistence. I also used AI to help organise the structure of this development diary entry.
+
+
