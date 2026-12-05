@@ -205,7 +205,18 @@ octave_means <- rbind(
 )
 
 
-# Draw Panel A
+# Load the backward-lineage function and calculate Panel A expectations
+
+source("code/part2/part2_coalescence.R")
+
+stretch_a <- coalescent_richness_expectation(
+  J = J,
+  nu = nu,
+  n_generations = n_generations
+)
+
+
+# Panel A: forward simulations and expected richness
 
 draw_panel_a <- function() {
   
@@ -219,6 +230,7 @@ draw_panel_a <- function() {
     cex.lab = 1.08
   )
   
+  # Original forward simulation: maximum initial richness
   plot(
     0:n_generations,
     richness_high,
@@ -231,11 +243,30 @@ draw_panel_a <- function() {
     ylab = "Species richness"
   )
   
+  # Original forward simulation: minimum initial richness
   lines(
     0:n_generations,
     richness_low,
     col = "red",
     lwd = 1.7
+  )
+  
+  # Expected richness: maximum initial richness
+  lines(
+    stretch_a$generation,
+    stretch_a$richness_high,
+    col = "blue",
+    lty = 2,
+    lwd = 2
+  )
+  
+  # Expected richness: minimum initial richness
+  lines(
+    stretch_a$generation,
+    stretch_a$richness_low,
+    col = "red",
+    lty = 2,
+    lwd = 2
   )
   
   mtext(
@@ -250,12 +281,14 @@ draw_panel_a <- function() {
   legend(
     "topright",
     legend = c(
-      "Maximum initial richness",
-      "Minimum initial richness"
+      "Maximum initial richness (simulation)",
+      "Minimum initial richness (simulation)",
+      "Maximum initial richness (expected)",
+      "Minimum initial richness (expected)"
     ),
-    col = c("blue", "red"),
-    lty = 1,
-    lwd = 1.7,
+    col = c("blue", "red", "blue", "red"),
+    lty = c(1, 1, 2, 2),
+    lwd = c(1.7, 1.7, 2, 2),
     bty = "n",
     cex = 0.92
   )

@@ -402,3 +402,92 @@ I used ChatGPT to help clarify the purpose of the parameter tests and assist wit
 For Part 3, I used AI to help find relevant papers, explain abstracts and model ideas, and organise the relationships between seed production, dispersal distance, habitat loss and species persistence. I also used AI to help organise the structure of this development diary entry.
 
 
+
+
+
+### 2026-12-05, 23:27 GMT — Part 2 stretch goal and literature reading and topic development for Part 3
+
+#### Research objective and implementation approach
+
+Today I began working through the coalescence stretch goal for Part 2. This task involves using backward tracing of ancestral lineages to generate part or all of the neutral model figure and exploring how to improve computational efficiency for larger communities. I focused this stage of the work on Panel A, calculating the expected species richness through time under two initial conditions and comparing these expectations with forward stochastic simulations in the same plot.
+
+I followed the hints and guidance provided by ChatGPT to work through the implementation: starting from the J individuals at the observation time, tracing their ancestry backwards, and calculating the probabilities of different lineage events. The code weights possible ancestral histories by their probabilities to obtain the expected species richness at each time point.
+
+#### Backward lineage events and probabilities
+
+At the start of the backward calculation, the J observed individuals correspond to J ancestral lineages that remain to be traced. During backward tracing, two lineages may find a common ancestor and merge. Alternatively, a lineage may reach a speciation event, identifying one species and ending the tracing of that lineage. Both events reduce the number of active lineages by one.
+
+When n lineages remain, the probability of encountering a speciation event in one update is `nu * n / J`, and the probability of coalescence is `(1 - nu) * n * (n - 1) / (J * (J - 1))`. I used a probability vector of length `J + 1` to represent the possible numbers of remaining lineages, from 0 to J, and updated these probabilities step by step.
+
+The new probability of each state has two contributions: the probability of remaining at the same lineage count, and the probability of arriving from a state with one additional lineage after a reduction of one. At the same time, the code accumulates the expected number of species identified through speciation events.
+
+#### Expected richness under the two initial conditions
+
+Under maximum initial richness, each initial individual belongs to a different species. The expected species richness therefore equals the expected number of species already identified, plus the expected number of lineages that still trace back to the initial time.
+
+Under minimum initial richness, all initial individuals belong to the same species. Therefore, in addition to the species already identified, one initial species must be counted whenever any lineage still traces back to the initial time.
+
+I organised this probability recursion into an R function whose inputs are community size J, speciation probability nu, and the number of generations. The function checks that the inputs are valid and returns the generations and the corresponding expected richness under both initial conditions.
+
+#### Integrating the results into Panel A
+
+I used `J = 100`, `n_generations = 200`, and `nu = 0.1`, so that the backward calculation and forward simulation use the same parameters. Each generation corresponds to `floor(J / 2)` updates, keeping the time units consistent between the two calculations.
+
+The plotting integration uses `source("code/part2/part2_coalescence.R")` to load the backward function and stores the calculated results as `stretch_a`. I added the expected curves to `draw_panel_a()`: blue and red solid lines represent the forward stochastic results under maximum and minimum initial richness, respectively, while dashed lines in the same colours represent the corresponding expected richness.
+
+I also updated the legend to distinguish simulation from expected results. The standalone Panel A and the combined figure are exported through the same plotting function, keeping the line types, colours, and descriptions consistent.
+
+#### Reading the paper on immigration inference and non-neutral communities
+
+Today I focused on reading and discussing the preprint by Rafay et al. (2025), *How to quantify immigration from community abundance data using the Neutral Community Model*, particularly its model specification, non-neutrality tests, and suggestions for further research in the Discussion.
+
+The paper describes a local community shaped by stochastic birth, death, and immigration from an external source. Whenever an individual is lost, it is replaced by an immigrant with probability m or by the offspring of a local individual with probability 1 − m. The authors investigate how immigration intensity can be inferred from community abundance data and how sampling and non-neutral effects influence these estimates.
+
+In their non-neutrality tests, the authors first generate abundances consistent with the neutral model and then add random shifts controlled by the parameter σ. The Discussion suggests testing the robustness of these inference methods under other forms of non-neutrality. This provides an opening for incorporating a specific environmental mechanism into an individual-based model.
+
+#### Reading the niche–neutral paper
+
+Following the niche–neutral direction presented in Lecture 6, I also read and discussed Chisholm and Pacala (2010), *Niche and neutral models predict asymptotically equivalent species abundance distributions in high-diversity ecological communities*.
+
+The authors divide the community into different environmental categories, with neutral dynamics operating within each category. They demonstrate that, under conditions including high diversity, a model with strong environmental differentiation can also produce an expected species abundance distribution similar to that of a neutral model.
+
+This paper encouraged me to consider whether similar overall abundance distributions necessarily arise from similar ecological processes, and whether species’ responses to different environments could influence our interpretation of immigration.
+
+#### Research direction discussed further today
+
+The direction discussed further today concerns the conditions under which environmental differences among locations could cause a neutral model to underestimate immigration probability, and the size of that underestimation.
+
+I considered two habitat types, wet and dry, with species A having a higher local reproductive weight in wet conditions and species B having a higher local reproductive weight in dry conditions. By varying the strength of environmental preference, I could investigate how community composition changes among locations and whether neutral inference that omits these reproductive differences can recover the known immigration probability.
+
+This direction connects to the paper through the reliability of immigration inference. The proposed extension would generate environmental effects through the biological rules governing individual updates, rather than directly adjusting the final abundances.
+
+#### Difficulties in choosing a topic
+
+I am still deciding on the specific topic for Part 3 and am mainly considering two directions.
+
+The first is the habitat loss direction discussed yesterday: investigating whether species with different seed dispersal distances differ in their persistence after habitat loss. I also considered seed production as another factor that might influence the outcome.
+
+The second is the immigration inference question discussed today: investigating whether environmental differences among locations could cause a neutral model to underestimate immigration probability, and how large that bias might be.
+
+Both directions still lack a clear, specific implementation plan, and the research questions and model specifications need further development. I plan to continue reading relevant literature before deciding on the final research direction.
+
+#### AI use
+
+I used ChatGPT to help work through the implementation approach for the coalescence stretch goal and derive the probabilities of lineage events. I followed ChatGPT’s hints and guidance to organise the backward process. When writing the probability recursion and plotting integration code, I ask AI questions when I get stuck.
+
+I used ChatGPT to assist with reading paper abstracts, model methods, and Discussion sections, and to organise what the authors had already investigated and the further questions they proposed. I discussed with AI how environmental effects could be translated into individual update rules, how to distinguish true parameters, estimated values, and fitted models, and how to define the scope of the project.
+
+I also used AI to help organise the literature content and correct the structure and wording of this development diary.
+
+#### References
+
+Chisholm, R.A. and Pacala, S.W. (2010) ‘Niche and neutral models predict asymptotically equivalent species abundance distributions in high-diversity ecological communities’, *Proceedings of the National Academy of Sciences*, 107(36), pp. 15821–15825. https://doi.org/10.1073/pnas.1009387107.
+
+Rafay, R., Jones, E.W., Sivak, D.A. and Fowler, S.J. (2025) ‘How to quantify immigration from community abundance data using the Neutral Community Model’, *bioRxiv* [Preprint]. https://doi.org/10.1101/2025.04.12.648546.
+
+
+
+
+
+
+
