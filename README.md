@@ -489,5 +489,133 @@ Rafay, R., Jones, E.W., Sivak, D.A. and Fowler, S.J. (2025) ‘How to quantify i
 
 
 
+### 2026-12-07, 23:21 GMT — Designing the Part 3 disturbance model and developing the local code
+
+#### Changes to the research idea
+
+Today, I further defined my direction for Part 3: using a Poisson process to simulate major random disturbances, then investigating plant community recovery through an individual-based model with different seed dispersal distances.
+
+Previously, I considered disturbances occurring at fixed intervals, such as every 5 or 20 generations, to compare recovery under different disturbance intervals. I later thought about major disturbances in nature, such as lightning-caused fires, whose occurrence is difficult to describe using fixed intervals. I therefore changed to a Poisson process to represent random disturbance events.
+
+I also distinguished the randomness of the disturbance location from the shape of the affected area. The disturbance centre is selected randomly, but the affected cells are concentrated around it, forming a contiguous cleared area rather than scattered individual clearings across the grid.
+
+This idea was inspired by de Jager and Pos (2026). Their paper investigates how differences in seed dispersal capacity affect species loss following habitat loss and fragmentation. It also discusses the intervals and sizes of habitat loss events and species’ ability to reach restored areas. I would like to adapt their dispersal mechanism and focus on recolonisation following a major disturbance.
+
+My current research question is:
+
+**How do differences in seed dispersal distance affect plant community recovery speed and composition following a major random disturbance?**
+
+#### Simulating major disturbances using a Poisson process
+
+The number of major disturbances is sampled from a Poisson distribution. If $\rho$ is the mean number of disturbances per period, then:
+
+$$
+M_t \sim \operatorname{Poisson}(\rho).
+$$
+
+Here, $M_t$ represents the number of disturbances in period $t$. I currently set $\rho = 0.005$, corresponding to one disturbance every 200 periods on average. The actual timing is random, rather than requiring an event every 200 periods. A period may contain no disturbances, one disturbance or several disturbances.
+
+The Poisson process determines the number of events. The spatial extent of each event follows these rules:
+
+1. Randomly select a cell as the disturbance centre.
+2. Calculate the distance from every other cell to this centre.
+3. Clear the nearest cells comprising 40% of the entire grid.
+4. Randomly break ties between equally distant cells to maintain the required number of cleared cells.
+
+The grid currently contains 20 × 20 cells, giving 400 cells in total. Each event therefore selects 160 cells. Cells that are already empty are included in these 160 cells, so the number of plants killed may be less than 160.
+
+Only plants are removed from the selected cells; the cells remain available for seed establishment afterwards. The model therefore represents vegetation removal following a major disturbance and the subsequent recolonisation of the cleared area. The Poisson distribution describes disturbance occurrence, rather than seed arrival numbers or the area cleared.
+
+#### Community structure and plant update rules
+
+I added spatial positions and empty cells to the individual-based framework from Part 2. Each cell can contain at most one plant. The community is recorded as a vector: positive integers represent species identities, and 0 represents an empty cell.
+
+The initial community contains 10 species, with 40 plants per species randomly distributed across the 400 cells. Species 1–5 belong to the group with shorter dispersal distances, while species 6–10 belong to the group with longer dispersal distances.
+
+The model does not include external immigration, speciation or a seed bank. Recovery depends entirely on seeds produced by surviving plants within the grid. If a species disappears from the entire grid, it cannot return.
+
+Each period follows this sequence:
+
+1. Sample the number of disturbances and apply the corresponding plant removal.
+2. Each remaining plant experiences the same background mortality probability, currently set to 0.1.
+3. Each surviving plant produces the same number of seeds, currently set to 2.
+4. Each seed randomly selects a destination according to its parent’s location and its species’ dispersal parameter.
+5. Seeds landing in occupied cells cannot establish; seeds landing in empty cells compete for establishment.
+6. If several seeds arrive at the same empty cell, one is selected randomly to establish. Cells receiving no seeds remain empty.
+7. After seed dispersal and competition, successfully established plants are added to the empty cells. These plants begin producing seeds in the following period.
+
+One period represents one complete update cycle. A plant’s death does not guarantee immediate replacement, so total plant abundance can decline and subsequently increase through recolonisation.
+
+#### Adapting the seed dispersal model from the paper
+
+The dispersal mechanism is based on the two-dimensional exponential dispersal function used by de Jager and Pos (2026):
+
+$$
+K_s(r) = \frac{1}{2\pi\lambda_s^2}
+\exp\left(-\frac{r}{\lambda_s}\right).
+$$
+
+Here, $r$ is the distance between the parent and the seed’s destination, and $\lambda_s$ is the dispersal distance scale of species $s$. A larger $\lambda_s$ allows seeds to reach more distant locations more readily; it does not mean that every seed travels the same distance.
+
+On my grid, I use this exponential form to calculate destination weights, then convert them into probabilities that sum to 1:
+
+$$
+P_{ij,s} =
+\frac{\exp(-d_{ij}/\lambda_s)}
+{\sum_{k \in \mathcal G}\exp(-d_{ik}/\lambda_s)}.
+$$
+
+Here, $P_{ij,s}$ is the probability that a seed from a plant of species $s$ in cell $i$ lands in cell $j$. The denominator sums over all candidate cells in the grid, including empty and occupied cells.
+
+I set the baseline dispersal scale to $\lambda_0 = 2$, then decrease and increase it by 25% to obtain the two groups’ parameters:
+
+$$
+\lambda_{\text{short}} = 2(1-0.25) = 1.5,
+$$
+
+$$
+\lambda_{\text{long}} = 2(1+0.25) = 2.5.
+$$
+
+This calculation explicitly controls the difference between the groups’ dispersal scales. Both groups have equal initial abundance, so the initial mean dispersal scale remains 2. The scales are expressed in cell-width units; seeds do not move a fixed distance of 1.5 or 2.5 cells.
+
+Seed production, background mortality and establishment rules are identical between the groups. Only the dispersal parameters differ. These rules operate from the beginning of the simulation and continue throughout recovery after disturbance.
+
+In the paper’s original model, each cell contains multiple individuals, and arriving offspring replace other individuals. I adapted its dispersal mechanism to a grid with at most one plant per cell and persistent empty cells, allowing gradual recolonisation to be studied.
+
+#### Intended responses
+
+I plan to examine a time series of vegetation occupancy across the entire grid:
+
+$$
+C(t) =
+\frac{\text{Number of occupied cells at time }t}
+{\text{Total number of grid cells}}
+\times 100\%.
+$$
+
+The horizontal axis shows simulation periods, and the vertical axis shows percentage occupancy. Disturbance times are marked on the graph. The black line represents all plants, the blue line represents the shorter-distance group, and the red line represents the longer-distance group. All three use the total number of grid cells as their denominator, so the blue and red lines sum to the black line.
+
+I would like to investigate recovery speed through the decline and recovery of occupancy, and then define a suitable recovery-time measure of resilience for this project. I will also retain abundance records for every species to examine changes in dispersal-strategy composition and species richness.
+
+One possibility to investigate is that vegetation occupancy recovers while community composition differs substantially from its pre-disturbance state.
+
+#### Current code progress
+
+I started organising the model in `code/part3/part3_disturbance.R`. So far, I have organised parameter settings and checks, distances between grid cells, seed landing probabilities, a major disturbance function, and a function for plant death, seed dispersal and establishment.
+
+Parameters are grouped at the beginning of the file. The simulation duration is set to 500 periods, and the random-number seed is set to 123. I connected the left and right boundaries and the top and bottom boundaries, allowing seeds to disperse across the grid boundaries and reducing the influence of artificial map edges.
+
+
+
+#### AI use
+
+I used ChatGPT to help clarify the difference between fixed disturbance intervals and Poisson random disturbances, and to discuss how this setting relates to de Jager and Pos (2026). AI also explained the exponential dispersal function and seed landing probabilities. Based on my model settings and ideas, AI provided a pseudocode draft, gave me hints and assistance when I became stuck while writing the code, and helped correct coding errors.
+
+AI also helped organise this development diary and correct my wording and grammar.
+
+#### References
+
+de Jager, M. and Pos, E.T. (2026) ‘Variation in species’ dispersal capacities amplifies effects of habitat loss and fragmentation on biodiversity loss’, *Ecosphere*, 17(1), e70516. https://doi.org/10.1002/ecs2.70516.
 
 
