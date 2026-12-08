@@ -510,7 +510,7 @@ My current research question is:
 The number of major disturbances is sampled from a Poisson distribution. If $\rho$ is the mean number of disturbances per period, then:
 
 $$
-M_t \sim \operatorname{Poisson}(\rho).
+M_t \sim \mathrm{Poisson}(\rho).
 $$
 
 Here, $M_t$ represents the number of disturbances in period $t$. I currently set $\rho = 0.005$, corresponding to one disturbance every 200 periods on average. The actual timing is random, rather than requiring an event every 200 periods. A period may contain no disturbances, one disturbance or several disturbances.
