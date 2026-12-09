@@ -619,3 +619,55 @@ AI also helped organise this development diary and correct my wording and gramma
 de Jager, M. and Pos, E.T. (2026) ‘Variation in species’ dispersal capacities amplifies effects of habitat loss and fragmentation on biodiversity loss’, *Ecosphere*, 17(1), e70516. https://doi.org/10.1002/ecs2.70516.
 
 
+
+
+
+
+### 2026-12-08, 23:44 GMT — Adding seed establishment and recovery rules to Part 3
+
+#### Additions to and reflections on the model
+
+Today, following the lecturer’s advice about the birth component of the model, I reconsidered how seeds become new plants after reaching empty cells. The original rules allowed seeds to establish directly after landing in empty cells, without separately representing waiting or establishment failure. I therefore consulted relevant literature and added processes that occur after seed arrival, making the model rules more complete.
+
+I distinguished seed production from the actual number of new plants: the number of seeds produced by each plant does not equal the number of plants that eventually establish. Establishment also depends on the destination, waiting time, establishment success and competition among seeds within the same cell.
+
+#### New parameters and their literature basis
+
+I added an establishment probability of `p_g = 0.15`. Enright et al. (1998) reported that, across different fires, 3%–27% of released seeds of their study species produced seedlings during the first winter. I used the midpoint of this range as an exploratory setting:
+
+$$
+p_g = (0.03 + 0.27)/2 = 0.15.
+$$
+
+This value is not the empirical mean reported by the paper. The conditions under which the published proportions were measured also differ from those in our grid model. Therefore, the reported range provides a reference rather than directly calibrating the parameter.
+
+I also added a fixed waiting time of `L = 2`: seeds wait two generations after landing, then make one establishment attempt with a 15% probability of success. Unsuccessful seeds are removed. Tomback et al. (2001) observed germination after seeds had experienced two winters, while Thomson, Meyer and Whitcomb (2021) observed that seedling emergence was concentrated in the second growing year after fire. These studies provide inspiration for delayed establishment, but do not directly demonstrate that seeds should wait two simulated generations. Therefore, `L = 2` remains a simplifying assumption.
+
+#### Where the restrictions apply and how long they last
+
+I decided to apply the new restrictions only to cells affected by a disturbance. Before the first disturbance, and in unaffected cells, the original establishment rules remain in place. The restrictions depend on the seed’s destination rather than the location of the plant that produced it.
+
+I also considered that permanently retaining the restrictions would leave previously disturbed cells with consistently poorer establishment conditions. In reality, unfavourable conditions caused by fire do not necessarily persist indefinitely; ground conditions and vegetation may gradually recover over time. I therefore want the model to represent a temporary barrier to establishment rather than assume that disturbed land remains in the same condition permanently.
+
+Based on this reasoning, I initially set the restrictions to last **10 generations**, after which newly arriving seeds follow the original rules. Seeds already waiting still complete their scheduled waiting period and establishment attempt. If a cell is disturbed again, its restriction period restarts.
+
+The duration of 10 generations is an exploratory setting, with no direct literature support for this specific period. Removing the restrictions does not mean that all functions of the land have recovered, nor does it automatically fill empty cells.
+
+#### Further specification of the birth rules
+
+Birth is currently determined jointly by seed production, dispersal, waiting, establishment success and competition. At most one plant can establish in each cell, but plants can establish in several different cells during the same generation.
+
+I am not currently adding a separate seedling maturation stage. Newly established plants can produce seeds from the following generation. `L = 2` represents only the waiting period before establishment and does not include the time required for seedlings to reach maturity.
+
+#### AI use
+
+I asked ChatGPT to help find literature related to the fixed waiting time of seeds and their probability of success, to understand the biological evidence that could inform these parameters and the distinction between published findings and model assumptions.
+
+#### References
+
+Enright, N.J., Marsula, R., Lamont, B.B. and Wissel, C. (1998) ‘The ecological significance of canopy seed storage in fire-prone environments: a model for non-sprouting shrubs’, *Journal of Ecology*, 86(6), pp. 946–959. https://doi.org/10.1046/j.1365-2745.1998.00312.x.
+
+Thomson, D.M., Meyer, W.M. III and Whitcomb, I.F. (2021) ‘Non-native plant removal and high rainfall years promote post-fire recovery of Artemisia californica in southern California sage scrub’, *PLOS ONE*, 16(7), e0254398. https://doi.org/10.1371/journal.pone.0254398.
+
+Tomback, D.F., Anderies, A.J., Carsey, K.S., Powell, M.L. and Mellmann-Brown, S. (2001) ‘Delayed seed germination in whitebark pine and regeneration patterns following the Yellowstone fires’, *Ecology*, 82(9), pp. 2587–2600. [https://doi.org/10.1890/0012-9658(2001)082[2587:DSGIWP]2.0.CO;2](https://doi.org/10.1890/0012-9658%282001%29082%5B2587%3ADSGIWP%5D2.0.CO%3B2).
+
