@@ -671,3 +671,39 @@ Thomson, D.M., Meyer, W.M. III and Whitcomb, I.F. (2021) ‘Non-native plant rem
 
 Tomback, D.F., Anderies, A.J., Carsey, K.S., Powell, M.L. and Mellmann-Brown, S. (2001) ‘Delayed seed germination in whitebark pine and regeneration patterns following the Yellowstone fires’, *Ecology*, 82(9), pp. 2587–2600. [https://doi.org/10.1890/0012-9658(2001)082[2587:DSGIWP]2.0.CO;2](https://doi.org/10.1890/0012-9658%282001%29082%5B2587%3ADSGIWP%5D2.0.CO%3B2).
 
+
+
+## Development diary
+
+### 2026-12-09, 20:05 GMT — Improving the recovery rules in Part 3 based on the literature
+
+#### Further reflections on the recovery rules
+
+Today, I continued reading and discussing literature on vegetation recovery to further improve the Part 3 model. Yesterday’s setting was to remove the additional establishment restrictions in the affected area at the 10th generation after a disturbance. These restrictions specifically included the following: after seeds arrive at empty cells in the affected area, they must wait for 2 generations; after this waiting period, each seed has a 15% probability of passing an establishment attempt, and successful seeds then compete for an empty cell. I felt that removing the restrictions at a fixed time of 10 generations lacked direct support from the literature and did not reflect differences in the actual recovery progress of different areas. Therefore, I changed the rule so that the timing of restriction removal depends on the extent of plant recolonisation.
+
+Mandl et al. (2024) studied post-disturbance recovery using the proportion of area covered by trees and used reaching 80% of the average pre-disturbance tree cover as one recovery target, termed baseline-normalized recovery, meaning recovery relative to a reference state. I drew on this approach of defining a recovery target relative to the pre-disturbance state and applied it to the number of cells containing plants in my model. The paper measured tree-covered area, whereas my model measures the proportion of cells containing plants, so the two measures are not identical.
+
+The new rule is as follows: before each disturbance, I first record the number of cells containing plants within the same area that is about to be cleared. When the number of cells containing plants in this area first reaches 80% of its pre-disturbance count, the additional establishment restrictions associated with that disturbance are removed from the next generation onwards. If the area was not fully occupied before the disturbance, the recovery target is calculated from the actual occupied-cell count rather than from 80% of all cells.
+
+For example, if 150 of the 160 cells to be cleared contained plants before the disturbance, the recovery target is for at least 120 cells to contain plants again. After the restrictions are removed, newly arriving seeds return to the establishment rules used without the additional restrictions; seeds already waiting continue to follow their originally assigned waiting time and success probability.
+
+The approach used by Mandl et al. (2024), which measures recovery relative to the pre-disturbance state, provided inspiration for this model improvement. I further used reaching the 80% recovery target as the condition for removing the additional establishment restrictions. This is a simplifying assumption adopted in this project.
+
+#### Clarifying the meaning of disturbance
+
+I noticed that yesterday’s README directly stated: “In reality, unfavourable conditions caused by fire do not necessarily persist indefinitely.” Fire was an example I used, rather than an indication that the major, infrequent random disturbances in the model refer specifically to fire. Therefore, this wording should refer to disturbances in general rather than specifically to fire.
+
+#### AI use
+
+I used ChatGPT to help find and understand literature on recovery, and I discussed with AI the differences between plant biomass, the proportion of area covered by trees, and the proportion of cells containing plants. I also discussed with AI how to apply a recovery target of 80% relative to the pre-disturbance state to the model, and how to distinguish the measurement criteria used in the literature from the additional assumption in this project about removing restrictions.
+
+AI also helped organise the structure of this README and improve some wording, grammar and sentence structure.
+
+#### References
+
+Mandl, L., Viana-Soto, A., Seidl, R., Stritih, A. and Senf, C. (2024) ‘Unmixing-based forest recovery indicators for predicting long-term recovery success’, *Remote Sensing of Environment*, 308, 114194. Available at: https://doi.org/10.1016/j.rse.2024.114194.
+
+
+
+
+
