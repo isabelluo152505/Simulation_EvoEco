@@ -706,4 +706,80 @@ Mandl, L., Viana-Soto, A., Seidl, R., Stritih, A. and Senf, C. (2024) ‘Unmixin
 
 
 
+## Development diary
+
+### 2026-12-10, 02:00 GMT — Completing the Part 3 model and tests, and planning simulations with different grid sizes
+
+#### Adjusting the initial species settings
+
+Previously, in my development diary entry on 7 December, I recorded the initial settings: a 20×20 grid containing 400 plants, with 10 species and 40 plants per species.
+
+I considered the original initial setting of 10 species to be relatively small and wanted to observe changes in abundance and persistence among more species during random disturbances and recovery. I therefore increased the initial number of species to 100. The current grid contains 400 cells, with each cell accommodating at most one plant, so each species initially has four plants.
+
+Species 1–50 belong to the shorter-dispersal group, while species 51–100 belong to the longer-dispersal group. Each group initially contains 200 plants. I expressed the initial number of plants per species as `grid_size^2 / n_species`, allowing it to be calculated from the grid size.
+
+#### Completing the model code
+
+I continued writing `code/part3/part3_disturbance.R`, connecting the parameter settings, distance calculations, seed dispersal, random disturbances and recovery processes into a complete simulation loop.
+
+Each generation first samples the number of disturbances from a Poisson distribution, then carries out area clearing, background mortality, seed dispersal and establishment. Seeds landing within areas that are still restricted wait for two generations before making one establishment attempt with a 15% probability of success. Successful seeds then compete for empty cells.
+
+For each disturbance, the code records the number of plants in the affected area before clearing. When the number of plants in that area first reaches 80% of this baseline, the additional restrictions associated with that disturbance are removed for newly arriving seeds from the next generation onwards. The code also handles repeated disturbances clearing waiting seeds and cases where different disturbed areas overlap.
+
+The simulation results include plant counts, occupancy percentages, numbers of living species and grid states for each generation, together with disturbance times, affected locations and recovery records. I also wrote local plotting code for Panel A and Panel B to examine changes in plant occupancy and species numbers.
+
+#### Writing the test code
+
+I wrote a separate file, `code/part3/part3_test.R`, using `stopifnot()` to check whether the model behaves according to the specified rules.
+
+The tests cover whether disturbances clear the nearest 40% of cells to the centre, whether plants outside the affected area are incorrectly modified, whether plant counts before clearing are recorded correctly, and the results when the clearing fraction is 0 or 1.
+
+The seed and recovery tests check the waiting time, the outcomes when the success probability is 0 or 1, competition among seeds within the same empty cell, the 80% recovery target, and restrictions in overlapping areas. Short simulations on small grids also check the calls to the Poisson generator, the removal of restrictions only from the next generation, repeated disturbances clearing waiting seeds, and the handling of multiple disturbances within the same generation.
+
+In addition, the test file checks whether the main simulation actually starts with 100 species, whether all species have equal initial abundance, and whether the two dispersal groups contain equal initial numbers of plants.
+
+#### Calculating dispersal scales in proportion to grid size
+
+I plan to compare recovery processes across different grid sizes. The initial species number is set to 100 throughout, with 50 species in each dispersal group and the initial plants distributed equally among species.
+
+To keep the dispersal scale at a similar proportion of the grid’s side length, I calculate the new dispersal scale according to the change in side length:
+
+$$
+\lambda_{\mathrm{new}}
+=
+\lambda_{\mathrm{original}}
+\times
+\frac{\text{side length of the new grid}}
+{\text{side length of the original grid}}.
+$$
+
+The original 20×20 grid uses a baseline dispersal scale of $\lambda_0=2$. The shorter- and longer-dispersal groups respectively decrease and increase this baseline by 25%, giving 1.5 and 2.5.
+
+When the grid increases to 50×50, its side length becomes 2.5 times the original length. The baseline scale therefore becomes 5, and the shorter- and longer-dispersal scales become 3.75 and 6.25. If a 100×100 grid is used, its side length is five times the original length, giving corresponding scales of 7.5 and 12.5.
+
+| Grid | Initial total plants | Initial plants per species | Baseline scale | Shorter-dispersal scale | Longer-dispersal scale |
+|---|---:|---:|---:|---:|---:|
+| 20×20 | 400 | 4 | 2 | 1.5 | 2.5 |
+| 50×50 | 2,500 | 25 | 5 | 3.75 | 6.25 |
+| 100×100 (to be decided) | 10,000 | 100 | 10 | 7.5 | 12.5 |
+
+The adjustment follows the ratio of side lengths rather than the ratio of total cell numbers, because the dispersal function uses distance. Consequently, the shorter- and longer-dispersal scales correspond to 7.5% and 12.5% of the grid’s side length, respectively. These proportions describe the scale of the dispersal function; they do not mean that every seed travels that distance.
+
+#### Preliminary HPC plan
+
+I plan to first prepare the 20×20 and 50×50 grids. I am currently considering conducting 500 independent simulations for each grid size, using a different random-number seed for each simulation and running each for 500 generations. The number of repetitions has not yet been finalised, and I am still considering whether 500 repetitions would be excessive and how much computing time would actually be required.
+
+I am considering having each HPC job run a batch of simulations sequentially. If I ultimately use 500 simulations per grid size and 50 simulations per job, the two grid sizes would require 20 main jobs. The specific arrangement will be decided following local performance checks.
+
+Whether to include the 100×100 grid has also not yet been fully decided. This requires checking the runtime and memory requirements of the larger grid first.
+
+Each simulation will record both plant occupancy and species numbers, together with disturbance times, recovery records, parameters and the random-number seed. Panel A and Panel B can use the same batch of simulation outputs. Whether the final presentation uses individual examples, mean curves, or summaries aligned to the first disturbance will be decided after examining the results.
+
+#### AI use
+
+I used ChatGPT to help discuss the adjustment of the initial species number and to assist in completing the model code according to the rules I specified. AI also provided assistance with writing and explaining some of the test code and helped me distinguish the main simulation parameters from temporary test conditions.
+
+I used AI to assist with writing this README.
+
+
 
