@@ -814,3 +814,103 @@ AI also helped organise the structure of this README and improve some wording.
 
 
 
+## Development diary
+
+### 2026-12-10, 11:37 GMT — Completing the Part 3 HPC simulations, checking results and creating previews aligned to the first disturbance
+
+#### Completing the HPC simulations and checking the results
+
+I used the university HPC to complete simulations for the 20 x 20 and 100 x 100 grids. Each grid size had 500 independent simulations, each lasting 500 generations. Each job contained 50 simulations, giving 20 jobs in total.
+
+After the jobs finished, I checked the logs and downloaded the summary results and log files. I wrote `part3_results.R` to read and check the results for both grid sizes, including batch counts, random number seeds, model parameters, initial species numbers, and consistency between the plant counts and species richness records. All checks passed, covering 1,000 simulations.
+
+#### Calculating Panel A and Panel B
+
+I set the first disturbance time in each simulation to 0 on the graph, allowing simulations to be compared according to how many generations had passed since their first disturbance. This only adjusts the time coordinates for plotting; it does not change the original random disturbance process.
+
+The current graphs show the period from 10 generations before to 100 generations after the first disturbance. At time 0, the code retains both the state before clearing and the state immediately after clearing, before the plant update, to show the immediate change caused by the disturbance.
+
+Panel A shows mean plant cover across the whole grid. For each simulation, I separately calculate the numbers of cells occupied by all plants, the shorter-dispersal group and the longer-dispersal group, divide these by the total number of grid cells, and convert them to percentages. I then average these values across simulations at the corresponding relative times.
+
+Panel B shows the mean number of living species. A species is counted as present if it still has at least one living plant; waiting seeds are not included. The code first counts living species among all species, the shorter-dispersal group and the longer-dispersal group in each simulation, then calculates the averages across simulations. The mean species numbers can therefore contain decimals.
+
+Both panels use black lines for all plants or species, blue lines for the shorter-dispersal group and red lines for the longer-dispersal group.
+
+#### Simulations contributing to the averages and subsequent disturbances
+
+| Grid size | Total simulations | With disturbances | Without disturbances |
+|---|---:|---:|---:|
+| 20 x 20 | 500 | 463 | 37 |
+| 100 x 100 | 500 | 454 | 46 |
+
+Simulations without disturbances during the 500 generations are excluded from these plots. Only simulations that experienced disturbances are aligned to their first disturbance and included in the averages.
+
+For simulations whose first disturbance occurs later, only the available post-disturbance records are used; missing times are not filled in. Consequently, the number of simulations contributing to the averages may differ between time points. For example, a simulation whose first disturbance occurs at generation 450 provides only 50 generations of post-disturbance records and cannot contribute to the average at 100 generations after the disturbance.
+
+Second, third and subsequent disturbances are also included in both panels; the records are not cut off before the second disturbance. Because subsequent disturbances occur at different times in different simulations, their effects usually do not appear as a sharp drop at the same time after averaging.
+
+I am currently using this approach for exploratory previews. Because the set of contributing simulations may change over time, I plan to also select simulations with complete records from 10 generations before to 100 generations after the first disturbance and compare the curves using the same set of simulations throughout. This can be done with the existing results without rerunning the model.
+
+#### Pseudocode for the plotting process
+
+The following pseudocode describes how the two panels are produced from multiple simulations.
+
+```text
+For each grid size:
+
+    Create an empty collection of aligned observations
+
+    For each simulation within that grid size:
+
+        If no disturbance occurred:
+            Skip first-disturbance alignment for this simulation
+
+        Find the first disturbance time, t0
+
+        For each available record from 10 generations before
+        to 100 generations after the first disturbance:
+
+            Relative time = original time - t0
+
+            Calculate the following for all plants or species,
+            the shorter-dispersal group and the longer-dispersal group:
+                Plant cover
+                Number of living species
+
+            Store the calculated values at the corresponding relative time
+
+        Add the immediate post-clearing state
+        Keep separate before-clearing and after-clearing points at time 0
+
+    For each relative time, including the separate states at time 0:
+
+        Identify simulations with available records
+        Calculate mean plant cover and mean living species numbers
+        Count the contributing simulations
+
+    Plot mean plant cover in Panel A
+    Plot mean living species numbers in Panel B
+```
+
+#### Predictions and unexpected results
+
+I predict that clearing 40% of the grid will cause noticeable declines in both plant cover and living species numbers. In particular, I expect species numbers to be substantially affected in both the 20 x 20 and 100 x 100 grids.
+
+However, the preview results surprised me. Plant cover declined noticeably after the first disturbance, whereas living species numbers in the 100 x 100 grid remained almost unchanged around the first disturbance and declined only slowly over the following 100 generations.
+
+To investigate this, I directly compared species numbers immediately before and after the first disturbance in each simulation of the 100 x 100 grid. Of the 454 simulations that experienced disturbances, 385 lost no species immediately, while 69 lost at least one species. The mean immediate loss was approximately 0.194 species.
+
+This shows that, under the current model settings, removing many plants does not necessarily immediately eliminate an entire species. In the 100 x 100 grid, each species initially has 100 plants; if individuals survive outside the disturbed area, the species is still counted as present.
+
+#### Next steps
+
+Based on the current results, I plan to add 500 independent simulations of a 50 x 50 grid to examine changes in plant cover and species numbers at an intermediate community size and further investigate differences between grid sizes.
+
+The 50 x 50 grid will also start with 100 species, with 25 plants per species. The shorter and longer dispersal scales will be 3.75 and 6.25, respectively, with the other model rules unchanged. I plan to add 10 HPC jobs, each containing 50 simulations. These simulations have not yet been run.
+
+#### AI use
+
+I asked ChatGPT to draft pseudocode based on my ideas and model rules. I used ChatGPT to assist with writing and explaining parts of the result-reading, checking and plotting code, and to discuss first-disturbance alignment, averaging across simulations. AI also helped organise the structure of this README and improve some wording.
+
+
+
