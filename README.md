@@ -914,3 +914,34 @@ I asked ChatGPT to draft pseudocode based on my ideas and model rules. I used Ch
 
 
 
+## Development diary
+
+### 2026-12-10, 13:25 GMT — Adding HPC simulations for the 50 x 50 grid and updating the code
+
+#### Additional HPC simulations
+
+I added 500 independent simulations of the 50 x 50 grid. The grid contains 2,500 cells and initially has 100 species, with 25 plants per species. The shorter and longer dispersal scales are 3.75 and 6.25, respectively. Each simulation lasts 500 generations, with the other model rules unchanged.
+
+I added 50 to the end of the grid-size list in `part3_hpc.R`, so that the new tasks 21–30 correspond to this grid. Each task runs 50 simulations. The `.sh` submission script did not require modification, and the 20 x 20 and 100 x 100 simulations were not rerun.
+
+All additional tasks completed. I checked the completion records and downloaded the summary results and logs. Each of the three grid sizes now has 500 completed simulations, giving 1,500 simulations in total.
+
+#### Updating the result-processing and plotting code
+
+I updated the grid-size list and both plotting loops in `part3_results.R`, allowing the code to read the 30 summary files across the three grid sizes. All checks passed.
+
+| Grid size | Simulations | With disturbances | Without disturbances |
+|---|---:|---:|---:|
+| 20 x 20 | 500 | 463 | 37 |
+| 50 x 50 | 500 | 455 | 45 |
+| 100 x 100 | 500 | 454 | 46 |
+
+The code can now generate Panel A and Panel B for each grid size, producing six preview plots showing mean plant cover and mean living species numbers, respectively. The first-disturbance alignment and averaging rules remain the same as before.
+
+#### AI use
+
+I used ChatGPT to help confirm which HPC task numbers correspond to the newly added grid.
+
+AI also helped organise the structure of this README and improve some wording.
+
+

@@ -9,7 +9,7 @@ summary_dir <- file.path(
   "hpc_summary"
 )
 
-grid_sizes <- c(20, 100)
+grid_sizes <- c(20, 50, 100)
 
 n_batches <- 10
 runs_per_batch <- 50
@@ -422,7 +422,7 @@ align_cover <- function(runs, before, after) {
 
 panel_a_data <- list()
 
-for (grid_size in c(20, 100)) {
+for (grid_size in grid_sizes) {
   
   grid_name <- paste0("grid", grid_size)
   
@@ -676,7 +676,7 @@ align_richness <- function(runs, before, after) {
 
 panel_b_data <- list()
 
-for (grid_size in c(20, 100)) {
+for (grid_size in grid_sizes) {
   
   grid_name <- paste0("grid", grid_size)
   

@@ -6,7 +6,7 @@ local({
   
   # 1. Batch settings
   
-  grid_sizes <- c(20L, 100L)
+  grid_sizes <- c(20L, 100L, 50L)
   
   simulations_per_job <- 50L
   jobs_per_grid <- 10L

@@ -1,0 +1,15 @@
+Task: 28 | Grid: 50 x 50 | Batch: 8 | Simulations: 50 | Test mode: FALSE 
+Seeds: 2376, 2377, 2378, 2379, 2380, 2381, 2382, 2383, 2384, 2385, 2386, 2387, 2388, 2389, 2390, 2391, 2392, 2393, 2394, 2395, 2396, 2397, 2398, 2399, 2400, 2401, 2402, 2403, 2404, 2405, 2406, 2407, 2408, 2409, 2410, 2411, 2412, 2413, 2414, 2415, 2416, 2417, 2418, 2419, 2420, 2421, 2422, 2423, 2424, 2425 
+Completed 5 of 50 simulations
+Completed 10 of 50 simulations
+Completed 15 of 50 simulations
+Completed 20 of 50 simulations
+Completed 25 of 50 simulations
+Completed 30 of 50 simulations
+Completed 35 of 50 simulations
+Completed 40 of 50 simulations
+Completed 45 of 50 simulations
+Completed 50 of 50 simulations
+Saved full results: results/part3/hpc_raw/part3_grid50_batch08.rda 
+Saved plotting summary: results/part3/hpc_summary/part3_grid50_batch08.rda 
+Total elapsed seconds: 74.683 
