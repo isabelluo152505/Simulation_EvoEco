@@ -778,3 +778,39 @@ I used AI to assist with writing this README.
 
 
 
+## Development diary
+
+### 2026-12-10, 04:50 GMT — Optimising the Part 3 model code and preparing HPC batch simulations
+
+#### Improving the model code and tests
+
+I optimised how distances and dispersal probabilities are stored in `part3_disturbance.R` and adjusted how seed destinations are sampled to reduce memory use and computation time for larger grids. The biological rules of the model were unchanged.
+
+I also updated `part3_test.R` to check the disturbance footprint, seed waiting time, establishment probability, the 80% recovery target, and the handling of repeated and overlapping disturbances. The relevant tests all passed.
+
+#### Preparing HPC batch simulations
+
+I wrote `part3_hpc.R` and `run_part3.sh` to organise repeated simulations and submit jobs to the university HPC, respectively. I also added a condition to the model script so that loading it through the batch script skips the local example simulation and plotting.
+
+I currently plan to compare two grid sizes: `20 x 20` and `100 x 100`. Both grids start with 100 species, with 50 species in the shorter-dispersal group and the other 50 in the longer-dispersal group. All species have equal initial abundance.
+
+Dispersal scales are adjusted in proportion to grid side length so that their range relative to grid size remains consistent:
+
+| Grid size | Initial individuals per species | Shorter dispersal scale | Longer dispersal scale |
+|---|---:|---:|---:|
+| 20 x 20 | 4 | 1.5 | 2.5 |
+| 100 x 100 | 100 | 7.5 | 12.5 |
+
+For each grid size, I plan to run 500 independent simulations, each using a different random number seed and lasting 500 generations. Each job will run 50 simulations, giving 20 jobs across the two grid sizes.
+
+The scripts will save the full simulation results and summary data for subsequent analysis separately. No jobs have been submitted to the university HPC yet. The next step is to synchronise the code and run one batch first, checking its output before submitting the remaining jobs.
+
+#### AI use
+
+I used ChatGPT to assist with optimising parts of the model code, adjusting and explaining some of the test code, and to provide guidance and explanations while I worked on the HPC batch and submission scripts.
+
+AI also helped organise the structure of this README and improve some wording.
+
+
+
+

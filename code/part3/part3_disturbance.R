@@ -88,52 +88,125 @@ stopifnot(
 )
 
 
-# 2. Calculate distances between grid cells
+# 2. Store distances for relative positions
+# Avoid storing a distance matrix for every pair of cells.
 
 make_distances <- function(grid_size) {
   
-  # Create the row and column coordinates of each cell
-  coordinates <- expand.grid(
-    row = seq_len(grid_size),
-    col = seq_len(grid_size)
+  offsets <- expand.grid(
+    row = 0:(grid_size - 1),
+    col = 0:(grid_size - 1)
   )
   
-  distances <- matrix(
-    0,
-    nrow(coordinates),
-    nrow(coordinates)
+  dr <- pmin(
+    offsets$row,
+    grid_size - offsets$row
   )
   
-  for (i in seq_len(nrow(coordinates))) {
-    
-    dr <- abs(coordinates$row - coordinates$row[i])
-    dc <- abs(coordinates$col - coordinates$col[i])
-    
-    # Opposite edges are connected
-    dr <- pmin(dr, grid_size - dr)
-    dc <- pmin(dc, grid_size - dc)
-    
-    # Straight line distance
-    distances[i, ] <- sqrt(dr^2 + dc^2)
-    
-  }
+  dc <- pmin(
+    offsets$col,
+    grid_size - offsets$col
+  )
   
-  return(distances)
+  return(list(
+    grid_size = grid_size,
+    row_shift = offsets$row,
+    col_shift = offsets$col,
+    distance = sqrt(dr^2 + dc^2)
+  ))
   
 }
 
 
-# 3. Convert distances into seed landing probabilities
+# 3. Convert relative distances into seed landing probabilities
 
 make_probabilities <- function(distances, dispersal_scale) {
   
-  # Give closer cells higher weights
-  weights <- exp(-distances / dispersal_scale)
+  weights <- exp(
+    -distances$distance / dispersal_scale
+  )
   
-  # Make each row add up to 1
-  probabilities <- weights / rowSums(weights)
+  return(list(
+    grid_size = distances$grid_size,
+    row_shift = distances$row_shift,
+    col_shift = distances$col_shift,
+    probability = weights / sum(weights)
+  ))
   
-  return(probabilities)
+}
+
+
+# Draw relative movements and translate them from each parent
+
+draw_destinations <- function(
+    parent_cells,
+    parent_species,
+    probabilities,
+    species_group
+) {
+  
+  destinations <- integer(length(parent_cells))
+  
+  for (group in seq_along(probabilities)) {
+    
+    selected <- which(
+      species_group[parent_species] == group
+    )
+    
+    if (length(selected) == 0) {
+      next
+    }
+    
+    kernel <- probabilities[[group]]
+    
+    # Existing small tests use ordinary probability matrices.
+    if (is.matrix(kernel)) {
+      
+      for (k in selected) {
+        
+        destinations[k] <- sample.int(
+          ncol(kernel),
+          size = 1,
+          prob = kernel[parent_cells[k], ]
+        )
+        
+      }
+      
+    } else {
+      
+      # Sample a movement for every seed in this dispersal group.
+      movements <- sample.int(
+        length(kernel$probability),
+        size = length(selected),
+        replace = TRUE,
+        prob = kernel$probability
+      )
+      
+      side <- kernel$grid_size
+      
+      # Convert parent cell numbers to coordinates starting at zero.
+      parent_row <- (parent_cells[selected] - 1) %% side
+      parent_col <- (parent_cells[selected] - 1) %/% side
+      
+      # Move from each parent, wrapping across the connected boundaries.
+      landing_row <- (
+        parent_row + kernel$row_shift[movements]
+      ) %% side
+      
+      landing_col <- (
+        parent_col + kernel$col_shift[movements]
+      ) %% side
+      
+      # Convert landing coordinates back to cell numbers.
+      destinations[selected] <- 1 +
+        landing_row +
+        landing_col * side
+      
+    }
+    
+  }
+  
+  return(destinations)
   
 }
 
@@ -142,20 +215,42 @@ make_probabilities <- function(distances, dispersal_scale) {
 
 apply_shock <- function(community, distances, loss_fraction) {
   
-  # Randomly choose the disturbance centre
-  centre <- sample.int(length(community), 1)
+  centre <- sample.int(
+    length(community),
+    size = 1
+  )
   
-  # Rank cells by distance, breaking ties randomly
+  side <- distances$grid_size
+  
+  centre_row <- (centre - 1) %% side
+  centre_col <- (centre - 1) %/% side
+  
+  # Translate relative positions from the disturbance centre.
+  cells <- 1 +
+    (centre_row + distances$row_shift) %% side +
+    ((centre_col + distances$col_shift) %% side) * side
+  
+  # Arrange the distances in actual cell order.
+  distance_from_centre <- numeric(length(community))
+  
+  distance_from_centre[cells] <- distances$distance
+  
   ordered_cells <- order(
-    distances[centre, ],
+    distance_from_centre,
     runif(length(community))
   )
   
-  n_clear <- round(length(community) * loss_fraction)
-  cleared_cells <- ordered_cells[seq_len(n_clear)]
+  n_clear <- round(
+    length(community) * loss_fraction
+  )
   
-  # Record the plant count before clearing
-  n_removed <- sum(community[cleared_cells] > 0)
+  cleared_cells <- ordered_cells[
+    seq_len(n_clear)
+  ]
+  
+  n_removed <- sum(
+    community[cleared_cells] > 0
+  )
   
   community[cleared_cells] <- 0L
   
@@ -198,20 +293,14 @@ update_plants <- function(
   )
   
   parent_species <- community[parent_cells]
-  destinations <- integer(length(parent_cells))
   
-  # Choose each seed's landing cell
-  for (k in seq_along(parent_cells)) {
-    
-    group <- species_group[parent_species[k]]
-    
-    destinations[k] <- sample.int(
-      length(community),
-      size = 1,
-      prob = probabilities[[group]][parent_cells[k], ]
-    )
-    
-  }
+  # Draw seed destinations using relative movements
+  destinations <- draw_destinations(
+    parent_cells,
+    parent_species,
+    probabilities,
+    species_group
+  )
   
   # Randomly choose one winning seed per landing cell
   arrival_order <- sample.int(length(destinations))
@@ -281,20 +370,14 @@ update_plants_recovery <- function(
   )
   
   parent_species <- community[parent_cells]
-  destinations <- integer(length(parent_cells))
   
-  # Choose each seed's landing cell
-  for (k in seq_along(parent_cells)) {
-    
-    group <- species_group[parent_species[k]]
-    
-    destinations[k] <- sample.int(
-      length(community),
-      size = 1,
-      prob = probabilities[[group]][parent_cells[k], ]
-    )
-    
-  }
+  # Draw seed destinations using relative movements
+  destinations <- draw_destinations(
+    parent_cells,
+    parent_species,
+    probabilities,
+    species_group
+  )
   
   # Only seeds landing in empty cells can proceed
   on_empty <- community[destinations] == 0
@@ -757,6 +840,7 @@ simulate_community <- function(seed) {
   
 }
 
+if (Sys.getenv("PART3_HPC") != "1") {
 
 # 9. Run once locally and save the results
 # Final plotting will be decided later
@@ -1091,4 +1175,7 @@ mtext(
   font = 2,
   cex = 1.2
 )
+
+}
+
 

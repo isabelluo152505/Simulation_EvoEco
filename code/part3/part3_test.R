@@ -97,21 +97,41 @@ stopifnot(
   
 )
 
-# Cleared cells must be no farther from the centre than uncleared cells
+# Independently calculate distances from the selected centre.
+
+test_coordinates <- expand.grid(
+  row = 1:20,
+  col = 1:20
+)
+
+test_dr <- abs(
+  test_coordinates$row -
+    test_coordinates$row[test_shock$centre]
+)
+
+test_dc <- abs(
+  test_coordinates$col -
+    test_coordinates$col[test_shock$centre]
+)
+
+test_distance_from_centre <- sqrt(
+  pmin(test_dr, 20 - test_dr)^2 +
+    pmin(test_dc, 20 - test_dc)^2
+)
+
 stopifnot(
   max(
-    test_distances[
-      test_shock$centre,
+    test_distance_from_centre[
       test_shock$cleared_cells
     ]
   ) <=
     min(
-      test_distances[
-        test_shock$centre,
+      test_distance_from_centre[
         test_outside
       ]
     )
 )
+
 
 cat("Passed: a disturbance clears the nearest 40% and preserves plants outside.\n")
 
@@ -569,13 +589,16 @@ test_environment$make_probabilities <- function(
     dispersal_scale
 ) {
   
+  test_n_cells <- distances$grid_size^2
+  
   return(matrix(
-    1 / ncol(distances),
-    nrow(distances),
-    ncol(distances)
+    1 / test_n_cells,
+    test_n_cells,
+    test_n_cells
   ))
   
 }
+
 
 # Use specified event counts to check the simulation's response
 test_environment$rpois <- function(n, lambda) {
