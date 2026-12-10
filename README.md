@@ -945,3 +945,39 @@ I used ChatGPT to help confirm which HPC task numbers correspond to the newly ad
 AI also helped organise the structure of this README and improve some wording.
 
 
+
+## Development diary
+
+### 2026-12-10, 23:17 GMT — Updating the final results figure and standardising terminology
+
+#### Updating the combined results figure
+
+I updated `part3_results.R` to combine the results for the 20 × 20, 50 × 50 and 100 × 100 grids into a single figure with two columns and three rows.
+
+The left column shows mean plant cover, labelled Panel (a1)–(a3), while the right column shows mean species richness, labelled Panel (b1)–(b3). The rows correspond to the three grid sizes in ascending order.
+
+I enlarged and bolded the axis titles in every panel, standardised the panel labels and multiplication symbol “×”, and placed a shared legend below the six panels. I also added a −10 tick to clarify the time before the first disturbance. The combined figure is saved as a PDF and a high-resolution PNG.
+
+#### Adding 95% confidence intervals
+
+I added semi-transparent 95% confidence interval (95% CI) ribbons to each of the three mean curves in every panel. These intervals are calculated separately at each time point using the sample standard deviation, the number of available simulation replicates and the corresponding Student's t critical value.
+
+The ribbons represent uncertainty in the estimated means, rather than the range containing 95% of simulation results. I removed the grey background before the first disturbance while retaining the CI ribbons throughout the plotted period and the vertical line marking the first disturbance.
+
+The first-disturbance alignment and averaging rules remain unchanged. These updates use the existing HPC results and do not require additional simulations.
+
+#### Standardising terminology
+
+I standardised the terminology across the results figure and conceptual diagram, using **plant cover**, **species richness**, **short-range dispersers**, **long-range dispersers**, **first disturbance** and **relative time (generations)**.
+
+Relative time 0 represents the first disturbance, rather than the beginning of the simulation.
+
+#### AI use
+
+I used ChatGPT to assist with some modifications to the plotting code.
+
+AI also helped organise the structure of this README and improve some wording.
+
+
+
+

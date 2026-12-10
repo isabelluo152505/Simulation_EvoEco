@@ -790,3 +790,684 @@ for (grid_size in grid_sizes) {
 }
 
 
+
+# 12. Calculate pointwise 95% confidence intervals for the means
+
+summarise_part3_ci <- function(values) {
+  
+  n <- apply(
+    is.finite(values),
+    c(1, 2),
+    sum
+  )
+  
+  average <- apply(
+    values,
+    c(1, 2),
+    mean,
+    na.rm = TRUE
+  )
+  
+  variation <- apply(
+    values,
+    c(1, 2),
+    sd,
+    na.rm = TRUE
+  )
+  
+  average[n == 0] <- NA_real_
+  
+  half_width <- matrix(
+    NA_real_,
+    nrow(n),
+    ncol(n)
+  )
+  
+  enough <- n >= 2
+  
+  half_width[enough] <-
+    qt(0.975, df = n[enough] - 1) *
+    variation[enough] /
+    sqrt(n[enough])
+  
+  return(list(
+    mean = average,
+    lower = average - half_width,
+    upper = average + half_width,
+    n = n
+  ))
+  
+}
+
+
+add_part3_ci <- function(
+    runs,
+    reference_a,
+    reference_b
+) {
+  
+  times <- reference_a$time
+  
+  stopifnot(
+    identical(
+      as.numeric(times),
+      as.numeric(reference_b$time)
+    )
+  )
+  
+  after_position <- reference_a$after_position
+  
+  stopifnot(
+    length(after_position) == 1,
+    times[after_position] == 0,
+    sum(times == 0) == 2,
+    after_position == reference_b$after_position
+  )
+  
+  cover <- array(
+    NA_real_,
+    c(length(times), 3, length(runs))
+  )
+  
+  richness <- array(
+    NA_real_,
+    c(length(times), 3, length(runs))
+  )
+  
+  for (i in seq_along(runs)) {
+    
+    run <- runs[[i]]
+    
+    # Simulations without a disturbance do not enter aligned plots
+    if (length(run$events) == 0) {
+      next
+    }
+    
+    event_times <- vapply(
+      run$events,
+      function(event) event$shock_time,
+      numeric(1)
+    )
+    
+    first_time <- min(event_times)
+    
+    first_events <- which(
+      event_times == first_time
+    )
+    
+    first_event <- run$events[[
+      first_events[1]
+    ]]
+    
+    last_event <- run$events[[
+      tail(first_events, 1)
+    ]]
+    
+    n_species <- run$parameters$n_species
+    n_cells <- run$parameters$grid_size^2
+    
+    short <- seq_len(n_species / 2)
+    
+    long <- seq.int(
+      n_species / 2 + 1,
+      n_species
+    )
+    
+    absolute_time <- first_time + times
+    
+    available <- absolute_time >= 0 &
+      absolute_time <= nrow(run$species_counts) - 1
+    
+    counts <- matrix(
+      NA_real_,
+      length(times),
+      n_species
+    )
+    
+    counts[available, ] <- run$species_counts[
+      absolute_time[available] + 1L,
+      ,
+      drop = FALSE
+    ]
+    
+    # Two entries at time 0 show the immediate disturbance.
+    # If several disturbances occur together, use the state
+    # after all disturbances at that time.
+    before_position <- which(times == 0)[1]
+    
+    counts[before_position, ] <-
+      first_event$species_before
+    
+    counts[after_position, ] <-
+      last_event$species_after
+    
+    cover[, , i] <- 100 / n_cells * cbind(
+      rowSums(counts),
+      rowSums(counts[, short, drop = FALSE]),
+      rowSums(counts[, long, drop = FALSE])
+    )
+    
+    richness[, , i] <- cbind(
+      rowSums(counts > 0),
+      rowSums(counts[, short, drop = FALSE] > 0),
+      rowSums(counts[, long, drop = FALSE] > 0)
+    )
+    
+  }
+  
+  a <- summarise_part3_ci(cover)
+  b <- summarise_part3_ci(richness)
+  
+  # Confirm that the existing means and alignment are preserved
+  same_a <- isTRUE(all.equal(
+    unname(a$mean),
+    unname(reference_a$mean_cover),
+    tolerance = 1e-8,
+    check.attributes = FALSE
+  ))
+  
+  same_b <- isTRUE(all.equal(
+    unname(b$mean),
+    unname(reference_b$mean_richness),
+    tolerance = 1e-8,
+    check.attributes = FALSE
+  ))
+  
+  same_n <- identical(
+    as.integer(a$n[, 1]),
+    as.integer(reference_a$n_available)
+  ) &&
+    identical(
+      as.integer(b$n[, 1]),
+      as.integer(reference_b$n_available)
+    )
+  
+  if (!same_a || !same_b || !same_n) {
+    stop(
+      paste(
+        "CI alignment differs from the existing plots.",
+        "Check first-disturbance alignment."
+      )
+    )
+  }
+  
+  reference_a$ci_lower <- a$lower
+  reference_a$ci_upper <- a$upper
+  
+  reference_b$ci_lower <- b$lower
+  reference_b$ci_upper <- b$upper
+  
+  return(list(
+    a = reference_a,
+    b = reference_b
+  ))
+  
+}
+
+
+grids <- c(20, 50, 100)
+keys <- paste0("grid", grids)
+
+stopifnot(
+  exists("all_results"),
+  all(keys %in% names(all_results)),
+  all(keys %in% names(panel_a_data)),
+  all(keys %in% names(panel_b_data))
+)
+
+ci_results <- lapply(
+  keys,
+  function(key) {
+    
+    stopifnot(
+      length(all_results[[key]]) == 500
+    )
+    
+    add_part3_ci(
+      all_results[[key]],
+      panel_a_data[[key]],
+      panel_b_data[[key]]
+    )
+    
+  }
+)
+
+names(ci_results) <- keys
+
+for (key in keys) {
+  
+  panel_a_data[[key]] <- ci_results[[key]]$a
+  panel_b_data[[key]] <- ci_results[[key]]$b
+  
+}
+
+rm(ci_results)
+
+
+# 13. Combined figure with pointwise 95% confidence intervals
+
+draw_part3_combined <- function() {
+  
+  grids <- c(20, 50, 100)
+  keys <- paste0("grid", grids)
+  
+  old_par <- par(no.readonly = TRUE)
+  
+  on.exit(
+    par(old_par),
+    add = TRUE
+  )
+  
+  colours <- c(
+    "black",
+    "blue",
+    "red"
+  )
+  
+  line_types <- c(1, 1, 2)
+  
+  fills <- adjustcolor(
+    colours,
+    alpha.f = 0.14
+  )
+  
+  par(
+    oma = c(0.3, 0.4, 0.3, 0.4),
+    mgp = c(2.5, 0.6, 0),
+    las = 1,
+    family = "sans",
+    cex = 1,
+    tcl = -0.25,
+    fg = "black",
+    col.axis = "black",
+    col.lab = "black",
+    col.main = "black",
+    lend = "round",
+    ljoin = "round"
+  )
+  
+  # Three rows of panels and one shared legend
+  layout(
+    matrix(
+      c(
+        1, 2,
+        3, 4,
+        5, 6,
+        7, 7
+      ),
+      ncol = 2,
+      byrow = TRUE
+    ),
+    heights = c(
+      2.8,
+      2.8,
+      2.8,
+      0.65
+    )
+  )
+  
+  limits <- range(
+    unlist(
+      lapply(
+        c(
+          panel_a_data[keys],
+          panel_b_data[keys]
+        ),
+        function(x) x$time
+      )
+    )
+  )
+  
+  # Explicitly include the beginning of the pre-disturbance period
+  ticks <- sort(
+    unique(
+      c(
+        -10,
+        0,
+        pretty(limits, n = 5)
+      )
+    )
+  )
+  
+  ticks <- ticks[
+    ticks >= limits[1] &
+      ticks <= limits[2]
+  ]
+  
+  
+  # Draw a ribbon without joining across missing observations
+  draw_ribbon <- function(
+    time,
+    lower,
+    upper,
+    colour
+  ) {
+    
+    good <- which(
+      is.finite(time) &
+        is.finite(lower) &
+        is.finite(upper)
+    )
+    
+    if (length(good) == 0) {
+      return(invisible(NULL))
+    }
+    
+    chunks <- split(
+      good,
+      cumsum(
+        c(
+          TRUE,
+          diff(good) > 1
+        )
+      )
+    )
+    
+    for (idx in chunks) {
+      
+      if (length(idx) < 2) {
+        next
+      }
+      
+      polygon(
+        c(
+          time[idx],
+          rev(time[idx])
+        ),
+        c(
+          lower[idx],
+          rev(upper[idx])
+        ),
+        col = colour,
+        border = NA
+      )
+      
+    }
+    
+  }
+  
+  
+  draw_panel <- function(
+    time,
+    values,
+    lower,
+    upper,
+    label,
+    y_label
+  ) {
+    
+    par(
+      mar = c(4.6, 4.8, 2.2, 0.8)
+    )
+    
+    plot(
+      time,
+      values[, 1],
+      type = "n",
+      xlim = limits,
+      ylim = c(0, 100),
+      xlab = "Relative time (generations)",
+      ylab = y_label,
+      cex.lab = 1.15,
+      font.lab = 2,
+      axes = FALSE,
+      xaxs = "r",
+      yaxs = "r"
+    )
+    
+    
+    
+    # Confidence intervals are drawn behind the mean curves
+    for (group in 1:3) {
+      
+      draw_ribbon(
+        time,
+        lower[, group],
+        upper[, group],
+        fills[group]
+      )
+      
+    }
+    
+    abline(
+      v = 0,
+      col = "grey65",
+      lty = 3,
+      lwd = 1
+    )
+    
+    for (group in 1:3) {
+      
+      lines(
+        time,
+        values[, group],
+        col = colours[group],
+        lty = line_types[group],
+        lwd = if (group == 1) 2.2 else 2
+      )
+      
+    }
+    
+    axis(
+      side = 1,
+      at = ticks,
+      cex.axis = 0.9
+    )
+    
+    axis(
+      side = 2,
+      at = seq(0, 100, 20),
+      cex.axis = 0.9
+    )
+    
+    box(bty = "l")
+    
+    title(
+      main = label,
+      adj = 0,
+      line = 0.45,
+      cex.main = 1,
+      font.main = 2
+    )
+    
+  }
+  
+  
+  for (row in seq_along(grids)) {
+    
+    a <- panel_a_data[[keys[row]]]
+    b <- panel_b_data[[keys[row]]]
+    
+    side <- grids[row]
+    
+    draw_panel(
+      time = a$time,
+      values = a$mean_cover,
+      lower = a$ci_lower,
+      upper = a$ci_upper,
+      label = sprintf(
+        "Panel (a%d) %d \u00d7 %d grid",
+        row,
+        side,
+        side
+      ),
+      y_label = "Mean plant cover (%)"
+    )
+    
+    draw_panel(
+      time = b$time,
+      values = b$mean_richness,
+      lower = b$ci_lower,
+      upper = b$ci_upper,
+      label = sprintf(
+        "Panel (b%d) %d \u00d7 %d grid",
+        row,
+        side,
+        side
+      ),
+      y_label = "Mean species richness"
+    )
+    
+  }
+  
+  
+  # Shared legend below all six panels
+  par(
+    mar = c(0, 0, 0, 0)
+  )
+  
+  plot.new()
+  
+  plot.window(
+    xlim = c(0, 1),
+    ylim = c(0, 1)
+  )
+  
+  legend(
+    x = 0.5,
+    y = 0.5,
+    xjust = 0.5,
+    yjust = 0.5,
+    
+    legend = c(
+      "All plants / species",
+      "Short-range dispersers",
+      "Long-range dispersers",
+      "First disturbance",
+      "95% CI of mean"
+    ),
+    
+    col = c(colours, "grey65", "grey80"),
+    text.col = "black",
+    lty = c(line_types, 3, NA),
+    lwd = c(2.2, 2, 2, 1, 1),
+    pch = c(NA, NA, NA, NA, 22),
+    pt.bg = c(NA, NA, NA, NA, "grey85"),
+    
+    pt.cex = 1.4,
+    pt.lwd = 0.8,
+    ncol = 3,
+    bty = "n",
+    cex = 0.9,
+    seg.len = 2.1,
+    x.intersp = 0.7,
+    y.intersp = 0.95
+  )
+  
+}
+
+
+# 14. Save the combined figure and plotting data
+
+output_dir <- file.path(
+  "results",
+  "part3"
+)
+
+dir.create(
+  output_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+
+save_part3_combined <- function(
+    filename,
+    format
+) {
+  
+  if (format == "pdf") {
+    
+    pdf(
+      filename,
+      width = 7.4,
+      height = 9.8,
+      pointsize = 13,
+      useDingbats = FALSE
+    )
+    
+  } else {
+    
+    png(
+      filename,
+      width = 7.4,
+      height = 9.8,
+      units = "in",
+      res = 600,
+      pointsize = 13,
+      bg = "white"
+    )
+    
+  }
+  
+  on.exit(
+    dev.off(),
+    add = TRUE
+  )
+  
+  draw_part3_combined()
+  
+}
+
+
+pdf_file <- file.path(
+  output_dir,
+  "part3_results_combined.pdf"
+)
+
+png_file <- file.path(
+  output_dir,
+  "part3_results_combined.png"
+)
+
+save_part3_combined(
+  pdf_file,
+  "pdf"
+)
+
+save_part3_combined(
+  png_file,
+  "png"
+)
+
+save(
+  panel_a_data,
+  panel_b_data,
+  file = file.path(
+    output_dir,
+    "part3_plot_data_ci.rda"
+  )
+)
+
+cat(
+  "Saved PDF:",
+  pdf_file,
+  "\n"
+)
+
+cat(
+  "Saved PNG:",
+  png_file,
+  "\n"
+)
+
+cat(
+  "Ribbons: pointwise 95% confidence intervals for the means.\n"
+)
+
+
+# Preview in RStudio
+tryCatch(
+  draw_part3_combined(),
+  
+  error = function(e) {
+    
+    message(
+      "Files saved. Enlarge the Plots pane and run ",
+      "draw_part3_combined() to preview."
+    )
+    
+  }
+)
+
+
