@@ -745,12 +745,7 @@ I plan to compare recovery processes across different grid sizes. The initial sp
 To keep the dispersal scale at a similar proportion of the grid’s side length, I calculate the new dispersal scale according to the change in side length:
 
 $$
-\lambda_{\mathrm{new}}
-=
-\lambda_{\mathrm{original}}
-\times
-\frac{\text{side length of the new grid}}
-{\text{side length of the original grid}}.
+\lambda_{\mathrm{new}} = \lambda_{\mathrm{original}} \times \frac{\text{side length of the new grid}}{\text{side length of the original grid}}.
 $$
 
 The original 20×20 grid uses a baseline dispersal scale of $\lambda_0=2$. The shorter- and longer-dispersal groups respectively decrease and increase this baseline by 25%, giving 1.5 and 2.5.
