@@ -1102,7 +1102,7 @@ draw_part3_combined <- function() {
       2.8,
       2.8,
       2.8,
-      0.65
+      1.05
     )
   )
   
@@ -1286,12 +1286,12 @@ draw_part3_combined <- function() {
       lower = a$ci_lower,
       upper = a$ci_upper,
       label = sprintf(
-        "Panel (a%d) %d \u00d7 %d grid",
+        "(a%d) %d \u00d7 %d grid",
         row,
         side,
         side
       ),
-      y_label = "Mean plant cover (%)"
+      y_label = "Plant cover (%)"
     )
     
     draw_panel(
@@ -1300,12 +1300,12 @@ draw_part3_combined <- function() {
       lower = b$ci_lower,
       upper = b$ci_upper,
       label = sprintf(
-        "Panel (b%d) %d \u00d7 %d grid",
+        "(b%d) %d \u00d7 %d grid",
         row,
         side,
         side
       ),
-      y_label = "Mean species richness"
+      y_label = "Species richness"
     )
     
   }
@@ -1330,7 +1330,7 @@ draw_part3_combined <- function() {
     yjust = 0.5,
     
     legend = c(
-      "All plants / species",
+      "All plants (a) / species (b)",
       "Short-range dispersers",
       "Long-range dispersers",
       "First disturbance",
@@ -1339,19 +1339,21 @@ draw_part3_combined <- function() {
     
     col = c(colours, "grey65", "grey80"),
     text.col = "black",
+    
     lty = c(line_types, 3, NA),
-    lwd = c(2.2, 2, 2, 1, 1),
+    lwd = c(2.5, 2.3, 2.3, 1.3, 1),
+    
     pch = c(NA, NA, NA, NA, 22),
     pt.bg = c(NA, NA, NA, NA, "grey85"),
+    pt.cex = 1.7,
+    pt.lwd = 1,
     
-    pt.cex = 1.4,
-    pt.lwd = 0.8,
-    ncol = 3,
+    ncol = 2,
     bty = "n",
-    cex = 0.9,
-    seg.len = 2.1,
-    x.intersp = 0.7,
-    y.intersp = 0.95
+    cex = 1.10,
+    seg.len = 2.4,
+    x.intersp = 0.8,
+    y.intersp = 1.05
   )
   
 }

@@ -980,4 +980,72 @@ AI also helped organise the structure of this README and improve some wording.
 
 
 
+### 2026-12-11, 04:19 GMT — Confirming the final Part 3 question and model, refining the figures and checking seed return to the parent cell
+
+#### Final research question and model
+
+After completing the results analysis, I realised that descriptions of my research idea and model settings were scattered across diary entries from different stages, and some no longer matched the final version. I therefore summarise the final research question and model here, retaining earlier entries as a record of development.
+
+My final research question is: **How does seed dispersal affect recovery after disturbance?** I compare plant cover and species richness between short-range and long-range dispersers across different two-dimensional grid sizes. The model examines recolonisation following spatially contiguous plant removal, with cleared cells remaining habitable. Wildfire provides biological inspiration for some model rules.
+
+Each grid initially contains 100 equally abundant species, randomly distributed to fill every cell. Each dispersal group contains 50 species, and the groups differ only in dispersal scale. Periodic boundaries connect opposite edges of the grid.
+
+| Grid | Initial plants per species | Short-range dispersal scale | Long-range dispersal scale |
+|---|---:|---:|---:|
+| 20 × 20 | 4 | 1.5 | 2.5 |
+| 50 × 50 | 25 | 3.75 | 6.25 |
+| 100 × 100 | 100 | 7.5 | 12.5 |
+
+At the start of each generation, the number of grid-wide disturbances is drawn from Poisson(0.005). Each disturbance randomly selects a cell and removes plants and waiting seeds from the nearest 40% of cells. Each remaining plant then dies independently with probability 0.1, and each survivor produces two seeds. Seeds land according to a normalised negative-exponential dispersal kernel, with dispersal scale determined by their group and grid size.
+
+Seeds landing in occupied cells are discarded. In unrestricted empty cells, one arriving seed is selected at random to establish, provided at least one seed arrives. New arrivals in restricted empty cells wait two generations before a single germination attempt with probability 0.15. Successful seeds then enter the recruitment lottery. At most one plant can establish per cell.
+
+When plant abundance within an event's affected area reaches 80% of its pre-disturbance abundance, rounded up, that event's restrictions are lifted for new arrivals from the following generation. Existing waiting seeds retain their original rules. Overlapping cells remain restricted while covered by at least one active event.
+
+Waiting seeds were introduced with the two-generation delay rule and are temporary records needed to implement that delay. A species with no living plants may still re-establish from its remaining waiting seeds. With no immigration or speciation, a species cannot return once both its living plants and waiting seeds have disappeared.
+
+#### Refining the results figure and conceptual diagram
+
+The final results figure retains two columns and three rows, showing plant cover and species richness for each grid size. The axes use **Plant cover (%)**, **Species richness** and **Relative time (generations)**. Each panel has its own enlarged, bold axis titles, with labels such as **(a1) 20 × 20 grid**.
+
+The shared legend at the bottom has been enlarged, and the black-line label is now **All plants (a) / species (b)**. Blue solid lines represent **Short-range dispersers**, and red dashed lines represent **Long-range dispersers**, keeping terminology consistent between the results figure and conceptual diagram.
+
+The curves still represent means across replicate simulations, with translucent shading showing the pointwise **95% CI of mean** for each curve. Removing “Mean” from the axis titles simplifies the labels without changing the calculations.
+
+The conceptual diagram explicitly identifies the two restrictions in affected cells: a two-generation delay and a germination probability of 0.15. It also includes background mortality and seed production. The unrestricted recruitment rule is labelled **Unrestricted cells: immediate seed lottery**, and repeated titles and some explanatory text have been removed.
+
+The results remain aligned to the first disturbance at time 0, covering 10 generations before and 100 generations after it. Both the pre-clearing and post-clearing states at 0 are retained, and subsequent disturbances remain included. Simulations without disturbances are excluded from this alignment. Each time point uses the replicates with available observations, without filling in missing observations beyond the simulation endpoint.
+
+#### Narrow 95% confidence intervals in the final figure
+
+Some 95% confidence intervals are very narrow, particularly for the 100 × 100 grid, where the shading is almost hidden by the curves. These intervals describe **uncertainty in the estimated mean**, rather than a range containing 95% of individual simulation outcomes.
+
+Interval width depends on the standard deviation across replicates and the number of contributing replicates. The standard error is the standard deviation divided by the square root of that number. More than 400 replicates contribute at most plotted time points, so the standard error can be small. The common 0–100 vertical scale and the width of the plotted lines also make narrow intervals harder to see.
+
+Narrow intervals therefore indicate precise estimates of the simulation means; they do not imply that individual simulations are identical. I retained the calculated intervals rather than enlarging them to make the shading more visible.
+
+#### Calculating seed return to the parent cell in the Console
+
+I used `parent_return_probability()` to check the probability of a seed landing in its parent's cell. The function takes grid side length and dispersal scale as inputs, calculates distances using periodic boundaries, and returns:
+
+```r
+1 / sum(exp(-distances / dispersal_scale))
+```
+
+The parent cell has distance 0 and therefore a weight of 1. This calculates a probability directly from the dispersal kernel and does not require rerunning the simulations.
+
+| Grid | Short-range dispersers | Long-range dispersers |
+|---|---:|---:|
+| 20 × 20 | 7.0403% | 2.7208% |
+| 50 × 50 | 1.1376% | 0.4361% |
+| 100 × 100 | 0.2846% | 0.1090% |
+
+Seeds from short-range dispersers are more likely to return to the cell still occupied by their parent, where they cannot establish. This suggests one possible mechanism contributing to differences between the groups. However, this calculation alone cannot quantify its contribution to the result curves or isolate the effect of disturbance.
+
+#### AI use
+
+I used ChatGPT to assist with parts of the plotting code, explain the calculations of seed return probabilities and 95% confidence intervals, and check the final model description. AI also helped organise the structure of this README and improve some wording.
+
+
+
 
