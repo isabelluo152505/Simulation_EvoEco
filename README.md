@@ -1,4 +1,239 @@
-#LIFE70065 Scientific Computing and Simulation for Ecology and Evolution
+# LIFE70065 Scientific Computing and Simulation for Ecology and Evolution
+
+## Project overview
+
+This repository contains the R code, simulation outputs, figures, final report and HPC run records for the three parts of the coursework.
+
+- **Part 1: Demographic population model.** Compares deterministic and stochastic population dynamics and uses HPC simulations to estimate extinction probabilities for different initial population sizes. The stretch goal adds shared environmental variation alongside individual demographic stochasticity.
+- **Part 2: Neutral community model.** Compares community dynamics and equilibrium species abundance distributions from maximum and minimum initial species richness. The stretch goal uses backward-lineage methods to calculate expected richness and sample equilibrium communities.
+- **Part 3: Community recovery after disturbance.** Uses a spatially explicit individual-based model to compare plant cover and species richness between short-range and long-range dispersers across different grid sizes.
+
+The final report is saved as `results/results.pdf`. The development process, model choices, predictions, testing and AI use are documented in the **Development diary** below.
+
+## Software requirements
+
+- **R:** All calculations and plotting use functions included with R. No additional R packages need to be installed.
+- **RStudio:** Optional, for running scripts and viewing figures.
+- **Git:** For obtaining the repository and version control.
+
+The completed HPC runs used Bash, the PBS scheduler and the `R/4.4.1-gfbf-2023b` module. HPC access is not required to reproduce the final figures from the saved results.
+
+## Repository structure
+
+| Path | Contents |
+|---|---|
+| `README.md` | Project overview, usage instructions and development diary |
+| `.gitignore` | Excludes local RStudio and R session files |
+| `Silmulation_EvoEco.Rproj` | RStudio project file |
+| `code/part1/` | Demographic model, environmental extension, plotting, tests and HPC scripts |
+| `code/part2/` | Neutral model, coalescence extension and tests |
+| `code/part3/` | Disturbance-recovery model, HPC batches, result processing and tests |
+| `results/part1/` | Part 1 HPC results, plotting data and figures |
+| `results/part2/` | Part 2 figures |
+| `results/part3/` | Part 3 HPC summaries, plotting data, results figure and conceptual diagram |
+| `results/results.pdf` | Final report |
+| `logs/part1/` | Sample Part 1 HPC output and error logs |
+| `logs/part3/` | Part 3 HPC output and error logs |
+
+## Working directory
+
+All relative paths assume that the working directory is the **repository root**.
+
+In RStudio, open `Silmulation_EvoEco.Rproj` from the repository root, then run the commands below in the **R Console**. Check the working directory with:
+
+```r
+getwd()
+```
+
+This directory should contain `code`, `results` and `README.md`.
+
+## Reproducing the final results figures
+
+Using the saved data, run:
+
+```r
+source("code/part1/part1_stretch.R")
+
+source("code/part2/part2_neutral.R")
+
+source("code/part3/part3_results.R")
+```
+
+The final combined figures are saved as:
+
+| Part | PDF | PNG |
+|---|---|---|
+| Part 1 | `results/part1/part1_figure_stretch.pdf` | `results/part1/part1_figure_stretch.png` |
+| Part 2 | `results/part2/part2_figure.pdf` | `results/part2/part2_figure.png` |
+| Part 3 | `results/part3/part3_results_combined.pdf` | `results/part3/part3_results_combined.png` |
+
+These scripts regenerate the corresponding output files.
+
+The conceptual diagram is saved as `results/part3/part3_conceptual_diagram.png` and is not redrawn by these R scripts. The final report, `results/results.pdf`, is assembled separately and is also not generated automatically by these scripts.
+
+## Part 1: Files and usage
+
+| File | Purpose and inputs | Outputs |
+|---|---|---|
+| `demographic.R` | Defines deterministic and demographic stochastic model functions, loaded by other scripts | R functions; no files saved directly |
+| `part1_test.R` | Uses model parameters to generate local deterministic and stochastic trajectories for visual checking | `panel_a.rda` and a preview plot |
+| `part1_hpc.R` | Reads the task index and random seed from `PBS_ARRAY_INDEX` and runs extinction simulations | `results_<task index>.rda` |
+| `run_part1.sh` | Loads the R module and specifies array tasks 1–20 | HPC output and error logs |
+| `part1_results.R` | Reads `results_1.rda` to `results_20.rda` and calculates extinction probabilities | `panel_b.rda` and a preview plot |
+| `part1_figure.R` | Reads `panel_a.rda` and `panel_b.rda` | Original individual panels and `part1_figure.pdf/.png` |
+| `part1_environment.R` | Defines the environmental stochasticity model, loaded by the stretch script | R functions; no files saved directly |
+| `part1_stretch.R` | Reads both panel data files, runs environmental-model examples and combines the panels | `part1_figure_stretch.pdf/.png` and `part1_environment_examples.rda` |
+| `part1_environment_tests.R` | Automatically runs the stretch script and checks the added mechanism | Test messages; also regenerates the stretch outputs |
+
+The result files listed above are stored in `results/part1/`.
+
+To regenerate the original local trajectories, process the saved HPC batches and draw the original figures, run:
+
+```r
+source("code/part1/part1_test.R")
+source("code/part1/part1_results.R")
+source("code/part1/part1_figure.R")
+```
+
+To generate the final figure including the stretch goal:
+
+```r
+source("code/part1/part1_stretch.R")
+```
+
+To test the added mechanism:
+
+```r
+source("code/part1/part1_environment_tests.R")
+```
+
+The function files are loaded automatically by the main scripts. They can also be loaded separately:
+
+```r
+source("code/part1/demographic.R")
+source("code/part1/part1_environment.R")
+```
+
+`part1_hpc.R` is intended for PBS array jobs rather than ordinary local execution. It checks that the task index is an integer from 1 to 20 and provides a clear error message if it is invalid.
+
+Panel A of the final figure includes the environmental extension. Panel B continues to use the original demographic stochasticity HPC results, with 800 simulations per initial population size.
+
+## Part 2: Files and usage
+
+| File | Purpose and inputs | Outputs |
+|---|---|---|
+| `part2_neutral.R` | Uses parameters at the top of the file to run forward simulations from both initial conditions and call the coalescence functions | Individual panels and `part2_figure.pdf/.png` |
+| `part2_coalescence.R` | Defines backward-lineage richness expectations and independent equilibrium abundance sampling | R functions; no files saved directly |
+| `part2_neutral_tests.R` | Automatically loads the main script and checks the model, sampling averages, parameter settings and coalescence | Test messages; also regenerates the figures |
+
+Outputs are stored in `results/part2/`. No external data files or HPC results are required.
+
+Run the main script:
+
+```r
+source("code/part2/part2_neutral.R")
+```
+
+Run the tests:
+
+```r
+source("code/part2/part2_neutral_tests.R")
+```
+
+To load only the coalescence functions:
+
+```r
+source("code/part2/part2_coalescence.R")
+```
+
+Default parameters are `J = 100`, `n_generations = 200` and `nu = 0.1`. Burn-in is automatically set to half the simulation duration. The Panel B coalescence mean uses 1,000 independent equilibrium samples. Parameters are grouped at the top of the main script.
+
+## Part 3: Files and usage
+
+| File | Purpose and inputs | Outputs |
+|---|---|---|
+| `part3_disturbance.R` | Defines the model functions and runs one local simulation by default | `part3_local_seed2026.rda` and preview plots |
+| `part3_test.R` | Automatically loads the model, generates a local result and checks disturbance and recovery rules | Local simulation output and test messages |
+| `part3_hpc.R` | Assigns the grid, batch and random seeds using a task index | Full results and plotting summaries for each batch |
+| `run_part3.sh` | Loads the R module and passes the PBS array index to the HPC script | HPC output and error logs |
+| `part3_results.R` | Reads the 30 HPC summary files, checks the data and calculates means and confidence intervals | Final PDF, PNG and `part3_plot_data_ci.rda` |
+
+Run one local simulation:
+
+```r
+Sys.unsetenv("PART3_HPC")
+source("code/part3/part3_disturbance.R")
+```
+
+Run the model tests:
+
+```r
+source("code/part3/part3_test.R")
+```
+
+The test script loads the model and generates a fresh local `result` automatically. Running the model file manually beforehand is not required.
+
+Reproduce the final results figure:
+
+```r
+source("code/part3/part3_results.R")
+```
+
+This reads 30 files from `results/part3/hpc_summary/`:
+
+| Grid | File range |
+|---|---|
+| 20 × 20 | `part3_grid20_batch01.rda` to `part3_grid20_batch10.rda` |
+| 50 × 50 | `part3_grid50_batch01.rda` to `part3_grid50_batch10.rda` |
+| 100 × 100 | `part3_grid100_batch01.rda` to `part3_grid100_batch10.rda` |
+
+Each file contains 50 simulations, giving 500 simulations per grid and 1,500 simulations overall. The final plotting stage requires these summaries, not the full `hpc_raw` files.
+
+### Optional local check of the batch script
+
+This check is not required to reproduce the final figure. It runs two simulations for each grid and saves them in a separate test directory:
+
+```r
+Sys.setenv(PART3_TEST = "1")
+
+for (task in c(1, 11, 21)) {
+
+  Sys.setenv(
+    PART3_TASK_ID = as.character(task)
+  )
+
+  source("code/part3/part3_hpc.R")
+
+}
+
+Sys.unsetenv(c("PART3_TEST", "PART3_TASK_ID"))
+```
+
+Test outputs are saved in:
+
+```text
+results/part3/hpc_local_test/hpc_raw/
+results/part3/hpc_local_test/hpc_summary/
+```
+
+These test files are not used to calculate the final figures.
+
+## HPC simulation records
+
+The Part 1 and Part 3 HPC simulations have already been completed. The repository retains submission scripts, run logs and the RDA files needed to reproduce the final analysis. Use these saved results to reproduce the figures; resubmitting the HPC jobs is not required.
+
+Part 1 used 20 tasks, each running 40 simulations for each of four initial population sizes, giving 3,200 simulations overall.
+
+Part 3 completed 500 simulations for each of three grid sizes, with 500 generations per simulation, giving 1,500 simulations overall.
+
+## Development records
+
+Model changes, code fixes, testing methods and results are documented in the development diary below. Commands for running the tests are provided in the usage instructions above.
+
+## AI use
+
+The specific purposes of AI assistance, associated checks and reflections are documented in the **AI use** sections of the development diary entries below.
+
 
 ## Development diary
 
