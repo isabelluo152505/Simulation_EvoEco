@@ -1100,4 +1100,18 @@ I used ChatGPT to help develop the coalescence and environmental-stochasticity a
 
 
 
+### 2026-12-11, 08:20 GMT — Improving script loading and error handling
+
+#### Changes
+
+I added model-loading steps at the start of `part3_test.R`, allowing the tests to run directly from the project root without requiring model objects to be created manually beforehand. The testing instructions will be updated when the project usage guide is added to the README.
+
+I added validation of `PBS_ARRAY_INDEX` in `part1_hpc.R`. If the task index is missing, is not an integer or falls outside 1–20, the script now provides a clear error message rather than failing with an unclear random-seed error.
+
+These changes do not alter the model rules or require the HPC simulations to be rerun.
+
+#### AI use
+
+I used ChatGPT to help check script dependencies and improve error messages. AI also helped organise the wording of this diary entry.
+
 

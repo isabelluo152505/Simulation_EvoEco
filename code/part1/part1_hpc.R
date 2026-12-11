@@ -6,7 +6,26 @@ graphics.off()
 
 source("code/part1/demographic.R")
 
-iter <- as.numeric(Sys.getenv("PBS_ARRAY_INDEX"))
+# Check the PBS array index before setting the random seed
+iter <- suppressWarnings(
+  as.numeric(
+    Sys.getenv("PBS_ARRAY_INDEX", unset = NA_character_)
+  )
+)
+
+if (
+  !is.finite(iter) ||
+  iter != floor(iter) ||
+  iter < 1 ||
+  iter > 20
+) {
+  stop(
+    "PBS_ARRAY_INDEX must be an integer from 1 to 20. ",
+    "Submit this script using run_part1.sh.",
+    call. = FALSE
+  )
+}
+
 
 
 set.seed(iter)

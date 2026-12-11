@@ -1,5 +1,8 @@
 # Part 3 - Tests of disturbance and recovery rules
 # Run part3_disturbance.R before running this file.
+# Load the model and generate a fresh local result for testing
+Sys.unsetenv("PART3_HPC")
+source("code/part3/part3_disturbance.R")
 
 stopifnot(
   exists("make_distances"),
