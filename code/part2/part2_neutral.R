@@ -4,18 +4,36 @@ J <- 100
 n_generations <- 200
 nu <- 0.1
 seed <- 123
-burn_in <- 100
-
+burn_in <- floor(n_generations / 2)
+# Settings for the Panel B coalescence samples
+n_coalescent_samples <- 1000
+coalescent_seed <- 456
 
 # Check that the sampling period is valid
 
 stopifnot(
+  length(J) == 1,
+  is.finite(J),
+  J >= 2,
+  J == floor(J),
+  
+  length(nu) == 1,
+  is.finite(nu),
+  nu >= 0,
+  nu <= 1,
+  
+  length(n_generations) == 1,
+  is.finite(n_generations),
   n_generations >= 1,
   n_generations == floor(n_generations),
+  
+  length(burn_in) == 1,
+  is.finite(burn_in),
   burn_in >= 0,
   burn_in == floor(burn_in),
   burn_in < n_generations
 )
+
 
 
 neutral_step <- function(community, nu, next_species_id) {
@@ -215,6 +233,16 @@ stretch_a <- coalescent_richness_expectation(
   n_generations = n_generations
 )
 
+# Calculate Panel B using independent equilibrium samples
+set.seed(coalescent_seed)
+
+stretch_b <- coalescent_octave_mean(
+  J = J,
+  nu = nu,
+  n_samples = n_coalescent_samples
+)
+
+
 
 # Panel A: forward simulations and expected richness
 
@@ -310,31 +338,29 @@ draw_panel_b <- function() {
     cex.lab = 1.08
   )
   
-  bar_positions <- barplot(
+  plot_means <- rbind(
     octave_means,
+    stretch_b$mean_octaves
+  )
+  
+  bar_colours <- c(
+    "blue",
+    "red",
+    "grey60"
+  )
+  
+  barplot(
+    plot_means,
     beside = TRUE,
     names.arg = octave_labels,
-    col = c("blue", "red"),
+    col = bar_colours,
     border = NA,
     space = c(0.2, 1.1),
-    ylim = c(0, max(octave_means) * 1.55),
+    ylim = c(0, max(plot_means) * 1.55),
     xlab = "Species abundance (octaves)",
     ylab = "Mean number of species",
     las = 1,
     cex.names = 0.92
-  )
-  
-  text(
-    x = as.vector(bar_positions),
-    y = as.vector(octave_means),
-    labels = formatC(
-      as.vector(octave_means),
-      format = "f",
-      digits = 2
-    ),
-    pos = 3,
-    offset = 0.45,
-    cex = 0.82
   )
   
   mtext(
@@ -350,15 +376,23 @@ draw_panel_b <- function() {
     "topright",
     legend = c(
       "Maximum initial richness",
-      "Minimum initial richness"
+      "Minimum initial richness",
+      paste0(
+        "Coalescence mean (",
+        n_coalescent_samples,
+        " samples)"
+      )
     ),
-    fill = c("blue", "red"),
+    fill = bar_colours,
     border = NA,
     bty = "n",
     cex = 0.92
   )
   
 }
+
+
+
 
 
 # Create the output directory if needed

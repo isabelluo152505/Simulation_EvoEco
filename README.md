@@ -1048,4 +1048,56 @@ I used ChatGPT to assist with parts of the plotting code, explain the calculatio
 
 
 
+### 2026-12-11, 06:51 GMT — Completing the Part 2 and Part 1 stretch goals
+
+#### Completing the Part 2 coalescence extension
+
+I completed the coalescence component of Panel B while retaining the previously implemented backward-lineage expectations for species richness in Panel A.
+
+Following the algorithm in Lecture 7, each ancestral lineage records the number of present-day individuals it represents. Working backwards, lineages merge through common ancestry or are recorded as distinct species when a speciation event is reached, ultimately producing species abundances at equilibrium.
+
+I repeatedly sampled independent equilibrium communities, grouped abundances into octaves such as 1, 2–3 and 4–7, and calculated the mean number of species in each octave. Panel B therefore compares the forward-simulation means from both initial conditions with the coalescence sample mean. The latter provides a shared equilibrium reference for both initial conditions and requires no additional burn-in.
+
+I changed the coalescence results to a third set of bars and removed the numerical labels above the bars to simplify the figure. I also restored automatic burn-in settings:
+
+```r
+burn_in <- floor(n_generations / 2)
+```
+
+This retains a 100-generation burn-in under the default parameters while automatically adjusting the sampling period for shorter simulations. I also added parameter checks for `J` and `nu`, together with coalescence tests covering conservation of individuals, no speciation and certain speciation.
+
+#### Adding environmental stochasticity to Part 1
+
+The original stochastic model includes random individual survival, maturation and reproductive outcomes. I extended it by adding environmental stochasticity, so that all adults experience the same environmental conditions within a time step.
+
+Each time step independently has an equal probability of being good or bad. Breeding success probability is multiplied by 1.5 in good conditions and 0.5 in bad conditions. Adults still reproduce independently conditional on the environment, while the original survival, maturation and offspring-number sampling rules remain unchanged.
+
+Average breeding success probability remains equal to that of the original model. Expected offspring production per adult is 3.9 in good conditions and 1.3 in bad conditions, averaging 2.6. The extension therefore changes temporal variation in reproductive conditions without changing mean fecundity.
+
+Before implementation, I predicted that shared environmental fluctuations could produce greater population fluctuations and affect extinction risk. In the current figure, I added two environmental-model example trajectories for each initial population size to Panel A. Panel B continues to use the original demographic-model HPC results, and no additional HPC jobs were submitted.
+
+The new code is stored in `part1_environment.R` and `part1_stretch.R`, with tests saved separately in `part1_environment_tests.R`. The new figure is exported as PDF and PNG files named `part1_figure_stretch`, and the additional simulation records are saved separately.
+
+#### Refining the Part 1 figure and repairing the HPC scripts
+
+I adjusted the top margin, title and legend positions in Panel A to reduce the whitespace between the legend and plotting area.
+
+Panel B now consistently displays percentages, with the vertical axis labelled **Extinction probability (%)** and ticks labelled from 0 to 50 in increments of 10. The underlying probability data remain unchanged. Point labels were simplified to **41%, 6.3%, 0.13% and 0%**, avoiding excessive decimal precision.
+
+I also repaired the missing results-saving step in `part1_hpc.R`, allowing each job to save a `results_*.rda` file using its array index. I added `#PBS -J 1-20` to `run_part1.sh` to explicitly record the job-array range. These changes complete the steps needed to rerun the simulations without changing the model rules or rerunning the existing HPC simulations.
+
+#### Checks and interpretation
+
+Tests confirmed that disabling environmental variation reproduces the original model's results. I also checked that breeding probabilities remain valid in both environments and that mean fecundity is unchanged. These checks are saved in a reproducible test script.
+
+I calculated the dominant eigenvalue of the projection matrix in the R Console using `max(Mod(eigen(growth_matrix + reproduction_matrix)$values))`, obtaining λ ≈ 1.039, rounded to 1.04 in the report. Since λ > 1, this explains the deterministic model's long-term growth under the current parameters.
+
+The additional curves illustrate possible trajectories under the environmental model, but a small number of examples cannot quantify its extinction risk. The final figure and text therefore distinguish between Panel A, which includes the environmental extension, and Panel B, which reports extinction probabilities only for the original model.
+
+#### AI use
+
+I used ChatGPT to help develop the coalescence and environmental-stochasticity approaches, assist with parts of the code, explain and check their implementation, and refine the figures. AI also helped organise the structure of this README and improve some wording.
+
+
+
 

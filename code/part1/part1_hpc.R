@@ -77,4 +77,10 @@ for (N in initial_sizes) {
   
 }
 
+# Save this job's results with its array index
+save(
+  results,
+  file = paste0("results/part1/results_", iter, ".rda")
+)
+
 

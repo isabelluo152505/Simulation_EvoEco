@@ -80,5 +80,110 @@ coalescent_richness_expectation <- function(J, nu, n_generations) {
   
 }
 
+# Sample species abundances at equilibrium
+coalescent_abundances <- function(J, nu) {
+  
+  stopifnot(
+    length(J) == 1, is.finite(J),
+    J >= 2, J == floor(J),
+    length(nu) == 1, is.finite(nu),
+    nu >= 0, nu <= 1
+  )
+  
+  if (nu == 0) {
+    return(as.integer(J))
+  }
+  
+  if (nu == 1) {
+    return(rep(1L, J))
+  }
+  
+  theta <- nu * (J - 1) / (1 - nu)
+  
+  lineages <- rep(1L, J)
+  abundances <- integer(J)
+  
+  n_species <- 0L
+  N <- J
+  
+  while (N > 1) {
+    
+    j <- sample.int(N, size = 1)
+    
+    if (runif(1) < theta / (theta + N - 1)) {
+      
+      # Resolve one lineage as a distinct species
+      n_species <- n_species + 1L
+      abundances[n_species] <- lineages[j]
+      
+    } else {
+      
+      # Merge two different ancestral lineages
+      i <- sample.int(N - 1L, size = 1)
+      
+      if (i >= j) {
+        i <- i + 1L
+      }
+      
+      lineages[i] <- lineages[i] + lineages[j]
+      
+    }
+    
+    # Remove lineage j from the active entries
+    lineages[j] <- lineages[N]
+    N <- N - 1L
+    
+  }
+  
+  # Record the final lineage
+  n_species <- n_species + 1L
+  abundances[n_species] <- lineages[1]
+  
+  return(abundances[seq_len(n_species)])
+  
+}
+
+
+# Average octaves across independent equilibrium samples
+coalescent_octave_mean <- function(J, nu, n_samples) {
+  
+  stopifnot(
+    length(n_samples) == 1,
+    is.finite(n_samples),
+    n_samples >= 1,
+    n_samples == floor(n_samples)
+  )
+  
+  lower_bounds <- 2^(0:floor(log2(J)))
+  
+  octave_counts <- matrix(
+    0L,
+    nrow = n_samples,
+    ncol = length(lower_bounds)
+  )
+  
+  for (sample_id in seq_len(n_samples)) {
+    
+    abundances <- coalescent_abundances(J, nu)
+    
+    for (k in seq_along(lower_bounds)) {
+      
+      octave_counts[sample_id, k] <- sum(
+        abundances >= lower_bounds[k] &
+          abundances < 2 * lower_bounds[k]
+      )
+      
+    }
+    
+  }
+  
+  return(list(
+    mean_octaves = colMeans(octave_counts),
+    octave_counts = octave_counts,
+    n_samples = n_samples
+  ))
+  
+}
+
 
 

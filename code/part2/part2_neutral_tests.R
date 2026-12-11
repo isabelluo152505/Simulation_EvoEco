@@ -524,3 +524,38 @@ for (case in 1:length(parameter_sizes)) {
 }
 
 
+# Coalescence: conserve the total number of individuals
+set.seed(456)
+
+test_abundances <- coalescent_abundances(
+  J = 50,
+  nu = 0.2
+)
+
+stopifnot(
+  sum(test_abundances) == 50,
+  all(test_abundances >= 1),
+  all(test_abundances == floor(test_abundances))
+)
+
+# No speciation: one species at equilibrium
+stopifnot(
+  identical(
+    coalescent_abundances(J = 50, nu = 0),
+    50L
+  )
+)
+
+# Certain speciation: 50 singleton species
+stopifnot(
+  identical(
+    coalescent_abundances(J = 50, nu = 1),
+    rep(1L, 50)
+  )
+)
+
+cat("Part 2 coalescence abundance tests passed.\n")
+
+
+
+
